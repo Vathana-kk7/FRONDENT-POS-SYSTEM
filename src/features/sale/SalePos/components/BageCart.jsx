@@ -8,8 +8,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useState } from "react";
-import useGetAllCustomer from "../../../customer/hook/useGetAllCustomer";
+import { useEffect, useRef, useState } from "react";
 import {
   calculateSaleTotals,
   formatCurrency,
@@ -28,7 +27,7 @@ export default function BageCart({
   cart,
   setCart,
   customer,
-  setCustomer,
+  customerPicker,
   discount,
   setDiscount,
   amountPaid,
@@ -40,17 +39,28 @@ export default function BageCart({
   isPending,
   error,
 }) {
-  const [customerSearch, setCustomerSearch] = useState("");
+  const [isCustomerPickerOpen, setIsCustomerPickerOpen] = useState(false);
+  const customerPickerRef = useRef(null);
+  useEffect(() => {
+    function handleOutsideClick(event) {
+      if (!customerPickerRef.current?.contains(event.target)) {
+        setIsCustomerPickerOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
   const {
-    Customer: customers,
-    isLoading: isCustomersLoading,
-    isError: isCustomersError,
-  } = useGetAllCustomer({
-    page: 1,
-    perPage: 10,
-    search: customerSearch,
-    status: "Active",
-  });
+    customerSearch,
+    setCustomerSearch,
+    visibleCustomers,
+    isCustomersLoading,
+    isCustomersError,
+    hasSearch,
+    hasRecentCustomers,
+    selectCustomer,
+  } = customerPicker;
   const totals = calculateSaleTotals(cart, discount);
   const amountPaidValid = /^\d+(?:\.\d{1,2})?$/.test(String(amountPaid));
   const paidCents = amountPaidValid ? toCents(amountPaid) : 0;
@@ -62,8 +72,6 @@ export default function BageCart({
     && amountPaidValid
     && !insufficient
     && !isPending;
-  const customerOptionIsLoaded = customers.some((entry) => entry.id === customer?.id);
-
   function updateQuantity(productId, delta) {
     setCart((items) => items.map((item) => {
       if (item.id !== productId) return item;
@@ -72,10 +80,9 @@ export default function BageCart({
     }));
   }
 
-  function selectCustomer(value) {
-    const selected = customers.find((entry) => String(entry.id) === value) ?? null;
-    setCustomer(selected);
-    setCustomerSearch("");
+  function handleSelectCustomer(selected) {
+    selectCustomer(selected);
+    setIsCustomerPickerOpen(false);
   }
 
   return (
@@ -96,38 +103,77 @@ export default function BageCart({
         <label htmlFor="sale-customer-search" className="mb-1.5 block text-xs font-semibold text-gray-700">
           Customer <span className="font-normal text-gray-400">(optional)</span>
         </label>
-        <input
-          id="sale-customer-search"
-          type="search"
-          value={customerSearch}
-          onChange={(event) => setCustomerSearch(event.target.value)}
-          placeholder="Search customer by name or phone"
-          disabled={isPending}
-          className="h-9 w-full rounded-lg border border-gray-200 px-3 text-xs outline-none focus:border-blue-500"
-        />
-        <div className="mt-2 flex gap-2">
-          <select
-            value={customer?.id ?? ""}
-            onChange={(event) => selectCustomer(event.target.value)}
-            disabled={isPending || isCustomersLoading}
-            className="h-9 min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-2 text-xs"
-          >
-            <option value="">{isCustomersLoading ? "Loading customers..." : "Walk-in customer"}</option>
-            {customer && !customerOptionIsLoaded && (
-              <option value={customer.id}>{customer.name} · {customer.phone}</option>
-            )}
-            {customers.map((entry) => (
-              <option key={entry.id} value={entry.id}>{entry.name} · {entry.phone}</option>
-            ))}
-          </select>
-          {customer && (
-            <button type="button" aria-label="Clear selected customer" onClick={() => setCustomer(null)} disabled={isPending} className="rounded-lg border border-gray-200 p-2 text-gray-500 hover:bg-gray-50">
-              <X size={15} />
-            </button>
+        <div ref={customerPickerRef} className="relative">
+          {customer ? (
+            <div className="flex min-h-9 items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  selectCustomer(null);
+                  setIsCustomerPickerOpen(true);
+                }}
+                disabled={isPending}
+                className="min-w-0 flex-1 text-left"
+                aria-label={`Change customer from ${customer.name}`}
+              >
+                <span className="block truncate text-xs font-semibold text-gray-800">{customer.name}</span>
+                <span className="block truncate text-[11px] text-gray-500">{customer.phone}</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Clear selected customer"
+                onClick={() => handleSelectCustomer(null)}
+                disabled={isPending}
+                className="rounded p-1 text-gray-500 hover:bg-white"
+              >
+                <X size={15} />
+              </button>
+            </div>
+          ) : (
+            <input
+              id="sale-customer-search"
+              type="search"
+              autoComplete="off"
+              value={customerSearch}
+              onFocus={() => setIsCustomerPickerOpen(true)}
+              onChange={(event) => {
+                setCustomerSearch(event.target.value);
+                setIsCustomerPickerOpen(true);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setIsCustomerPickerOpen(false);
+              }}
+              placeholder="Search customer by name or phone"
+              disabled={isPending}
+              className="h-9 w-full rounded-lg border border-gray-200 px-3 text-xs outline-none focus:border-blue-500"
+            />
+          )}
+          {isCustomerPickerOpen && !customer && (
+            <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+              <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                {hasSearch ? "Search results" : hasRecentCustomers ? "Recently selected" : "Customers"}
+              </p>
+              {isCustomersLoading ? (
+                <p className="px-3 py-2 text-xs text-gray-500">Loading customers...</p>
+              ) : visibleCustomers.length > 0 ? visibleCustomers.map((entry) => (
+                <button
+                  key={entry.id}
+                  type="button"
+                  onClick={() => handleSelectCustomer(entry)}
+                  className="block w-full px-3 py-2 text-left hover:bg-blue-50"
+                >
+                  <span className="block truncate text-xs font-medium text-gray-800">{entry.name}</span>
+                  <span className="block truncate text-[11px] text-gray-500">{entry.phone || "No phone number"}</span>
+                </button>
+              )) : (
+                <p className="px-3 py-2 text-xs text-gray-500">
+                  {hasSearch ? "No customers found." : "No customers available."}
+                </p>
+              )}
+            </div>
           )}
         </div>
         {isCustomersError && <p role="alert" className="mt-1 text-xs text-red-600">Customers could not be loaded.</p>}
-        {customer && <p className="mt-2 truncate text-xs text-gray-500">{customer.phone}{customer.email ? ` · ${customer.email}` : ""}</p>}
       </section>
 
       <section className="min-h-0 flex-1 overflow-y-auto">

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { showToast } from "../../../../utils/toast";
 import SaleReceiptModal from "../../components/SaleReceiptModal";
 import useCreateSale from "../../hook/useCreateSale";
+import useSaleCustomerPicker from "../../PendingOrders/hook/useSaleCustomerPicker";
 import SavePendingOrderModal from "../components/SavePendingOrderModal";
 import {
   calculateSaleTotals,
@@ -26,6 +27,7 @@ export default function SalePos() {
   const [isPendingOrderOpen, setIsPendingOrderOpen] = useState(false);
   const idempotencyKey = useRef(null);
   const { mutateAsync, isPending } = useCreateSale();
+  const customerPicker = useSaleCustomerPicker(setCustomer);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setSearch(searchText.trim()), 250);
@@ -140,7 +142,7 @@ export default function SalePos() {
             cart={cart}
             setCart={setCart}
             customer={customer}
-            setCustomer={setCustomer}
+            customerPicker={customerPicker}
             discount={discount}
             setDiscount={setDiscount}
             amountPaid={amountPaid}

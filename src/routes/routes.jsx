@@ -15,6 +15,7 @@ import Setting from "../features/setting/pages/Setting";
 import Customer from "../features/customer/page/customer";
 import SaleOrder from "../features/sale/SaleOrder/page/SaleOrder";
 import Invoice from "../features/sale/Invoice/page/Invoice";
+import InvoiceDetail from "../features/sale/Invoice/page/InvoiceDetail";
 import Payment from "../features/sale/Payment/page/Payment";
 import Return from "../features/sale/Return/page/Return";
 import SalePos from "../features/sale/SalePos/page/SalePos";
@@ -64,6 +65,7 @@ export const router = createBrowserRouter([
       {path : "/customer", element : <Customer/>},
       {path : "/setting", element : <Setting/>},
       {path : "/saleorder", element : <SaleOrder/>},
+      {path : "/invoice/:id", element : <InvoiceDetail/>},
       {path : "/invoice", element : <Invoice/>},
       {path : "/payment", element : <Payment/>},
       {path : "/return", element : <Return/>},
