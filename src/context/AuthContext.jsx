@@ -2,7 +2,6 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import AuthService from '../features/auth/services/auth.service';
 
 const AuthContext = createContext();
-let authStatusChecked = false;
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -38,12 +37,7 @@ export function AuthProvider({ children }) {
       }
     };
 
-    if (!authStatusChecked) {
-      authStatusChecked = true;
-      checkAuthStatus();
-    } else {
-      setLoading(false);
-    }
+    checkAuthStatus();
   }, []);
 
   const loginContext = async (formData) => {

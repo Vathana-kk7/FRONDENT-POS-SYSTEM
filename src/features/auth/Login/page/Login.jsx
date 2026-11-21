@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import useAuth from "../hooks/useAuth";
-import { loginSchema } from "../schemas/login.schema";
+import useAuth from "../../hooks/useAuth";
 import { ShieldCheck, SlidersHorizontal } from "lucide-react";
 
 export default function Login() {

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useAuthContext } from "../../../context/AuthContext";
 import AuthService from "../services/auth.service";
-import { loginSchema } from "../schemas/login.schema";
-import { registerSchema } from "../schemas/register.schema";
+import { loginSchema } from "../Login/schema/login.schema";
+import { registerSchema } from "../Registers/schema/register.schema";
 export default function useAuth() {
   const { user, loading: authLoading, loginContext, logoutContext } = useAuthContext();
   const [loading, setLoading] = useState(false);

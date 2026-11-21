@@ -5,8 +5,8 @@ import PrivateRoute from "./PrivateRoute";
 import AuthLayout from "../layouts/AuthLayout";
 import DashboardLayout from "../layouts/DashboardLayout";
 
-import LoginPage from "../features/auth/pages/Login";
-import RegisterPage from "../features/auth/pages/Register";
+import LoginPage from "../features/auth/Login/page/Login";
+import RegisterPage from "../features/auth/Registers/page/Register";
 import DashboardPage from "../features/dashboard/pages/Dashboard";
 import GoogleCallback from "../features/auth/pages/GoogleCallback";
 import Product from "../features/product/pages/product";
