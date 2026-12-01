@@ -1,14 +1,6 @@
 import { Home, RefreshCcw } from 'lucide-react'
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import DatePicker from '../../../components/common/DatePicker'
-import DashboardCart from '../components/DashboardCart'
-
-
-import {
-  FileText,
-  FileSpreadsheet,
-  File,
-} from "lucide-react";
 
 import {
   DndContext,
@@ -30,25 +22,21 @@ import SalePayment from '../components/SalePayment';
 import RecentOrder from '../components/RecentOrder';
 import LowStock from '../components/LowStock';
 import MounthlySummery from '../components/MounthlySummery';
+import useCategoryState from '../../category/hook/useCategoryState';
 function Dashboard() {
   const { drage, setDrage } = useDashboardLayout();
-  const [cards, setCards] = useState(DashboardCards);
+  const [orderedCards, setOrderedCards] = useState(DashboardCards);
+  // const [cards, setCards] = useState(DashboardCards);
   function handleDragEnd(event) {
-  
       const { active, over } = event;
-  
       if (!over) return;
-  
       if (active.id !== over.id) {
-  
         const oldIndex = cards.findIndex(
           (item) => item.id === active.id
         );
-  
         const newIndex = cards.findIndex(
           (item) => item.id === over.id
         );
-  
         setCards(
           arrayMove(
             cards,
@@ -58,6 +46,19 @@ function Dashboard() {
         );
       }
     }
+
+    //state category
+    const{
+      stats
+    }=useCategoryState();
+    console.log(stats);
+    const displayCards = useMemo(() => {
+      return orderedCards.map((card) => ({
+        ...card,
+        value: stats?.[card.id] ?? 0,
+        growth: stats?.growth ?? null,
+      }));
+    }, [orderedCards, stats]);
   return (
     <div>
       {/* Header */}
@@ -83,7 +84,7 @@ function Dashboard() {
       >
 
         <SortableContext
-          items={cards}
+          items={displayCards.map((card) => card.id)}
           strategy={rectSortingStrategy}
         >
 
@@ -97,14 +98,14 @@ function Dashboard() {
             "
           >
 
-            {cards.map((card) => (
+            {displayCards.map((card) => (
 
               <SortableCard
                 key={card.id}
                 card={card}
                 disabled={!drage}
               />
-
+                
             ))}
 
           </div>

@@ -1,4 +1,4 @@
-import { Building2, CheckCircle, DollarSign, FolderTree, Package, PackageSearch, ShoppingCart, SquareArrowOutDownRight, SquareArrowUpRight, Users, XCircle } from "lucide-react";
+import { Building2, CheckCircle, DollarSign,  Package, PackageSearch, ShoppingCart,Users, XCircle } from "lucide-react";
 
 export const CategoryCardConfig = [
   {

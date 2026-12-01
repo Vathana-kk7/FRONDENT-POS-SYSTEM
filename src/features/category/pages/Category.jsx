@@ -176,6 +176,7 @@ function Category() {
     stats,
     isLoading: isStatsLoading,
   } = useCategoryState();
+
   const displayCards = useMemo(() => {
     return orderedCards.map((card) => ({
       ...card,
@@ -282,14 +283,14 @@ function Category() {
         />
 
         <CategoryTable
-        className="bg-white "
-          onView={openView}
-          onEdit={openEdit}
-          onDelete={openDelete}
-          category={category}
-          isLoading={isLoading}
-          isError={isError}
-          query={query}
+          className="bg-white "
+            onView={openView}
+            onEdit={openEdit}
+            onDelete={openDelete}
+            category={category}
+            isLoading={isLoading}
+            isError={isError}
+            query={query}
         />
         <div className="flex justify-between border border-gray-200 bg-gray-100 p-3 ">
           <h1 className="font-simbold text-gray-600">Showing {from} to {to} of {total} cateogries</h1>
@@ -322,7 +323,6 @@ function Category() {
       {/* ================================= */}
 
       {isAddOpen && (
-
         <ModelCategory
           onClose={closeAdd}
           createCategory={createCategoryAsync}
@@ -330,12 +330,9 @@ function Category() {
         />
 
       )}
-
-
       {/* ================================= */}
       {/* Delete Category */}
       {/* ================================= */}
-
       {isDeleteOpen && (
         <DeleteModal
           item={selectedCategory}

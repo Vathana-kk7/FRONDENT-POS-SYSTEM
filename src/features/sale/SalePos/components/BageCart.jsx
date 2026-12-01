@@ -70,7 +70,7 @@ export default function BageCart({
     && totals.discountValid
     && totals.discountWithinSubtotal
     && amountPaidValid
-    && !insufficient
+    && !insufficient  
     && !isPending;
   function updateQuantity(productId, delta) {
     setCart((items) => items.map((item) => {
