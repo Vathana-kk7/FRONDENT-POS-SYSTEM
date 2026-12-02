@@ -34,8 +34,10 @@ export default function SaleOrder() {
   });
   const pagination = response?.data;
   const sales = Array.isArray(pagination?.data) ? pagination.data : [];
+  // console.log(sales.length);
   const lastPage = Number(pagination?.last_page) || 1;
   const total = Number(pagination?.total) || 0;
+  // console.log("Total",total);
 
   function resetFilters() {
     setSearchInput("");
@@ -130,7 +132,7 @@ export default function SaleOrder() {
         isError={isError}
         onView={setSelectedSale}
       />
-      {lastPage > 1 && (
+      {total > 0 && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <span className="text-sm text-gray-600">
             Showing {pagination?.from ?? 0} to {pagination?.to ?? 0} of {total} sales

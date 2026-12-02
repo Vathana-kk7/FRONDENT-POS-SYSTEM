@@ -3,7 +3,7 @@ import SaleService from "../service/SaleService";
 
 export default function useGetAllSales({
   page = 1,
-  perPage = 20,
+  perPage = 10,
   search = "",
   dateFrom = "",
   dateTo = "",

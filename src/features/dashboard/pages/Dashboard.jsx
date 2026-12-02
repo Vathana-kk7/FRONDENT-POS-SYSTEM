@@ -23,6 +23,9 @@ import RecentOrder from '../components/RecentOrder';
 import LowStock from '../components/LowStock';
 import MounthlySummery from '../components/MounthlySummery';
 import useCategoryState from '../../category/hook/useCategoryState';
+import useGetAllSales from '../../sale/hook/useGetAllSales';
+import useGetAllCustomer from '../../customer/hook/useGetAllCustomer';
+import useGetAllProduct from '../../product/hook/useGetAllProduct';
 function Dashboard() {
   const { drage, setDrage } = useDashboardLayout();
   const [orderedCards, setOrderedCards] = useState(DashboardCards);
@@ -46,19 +49,50 @@ function Dashboard() {
         );
       }
     }
-
+    const{product,query}=useGetAllProduct();
+    const allProduct=query?.data?.data.total||0;
+    // const allproducts=query.data?.data?.data ?? []
+    const {total}=useGetAllCustomer();
+    const {data:response}=useGetAllSales();
+    const sales=response?.data?.total;
+    // console.log(sales);
     //state category
     const{
       stats
     }=useCategoryState();
-    console.log(stats);
+    // console.log(stats);
     const displayCards = useMemo(() => {
-      return orderedCards.map((card) => ({
+  return orderedCards.map((card) => {
+    // ឧទាហរណ៍៖ បើ card.id ជា 'sales' ឬ 'totalSales'
+    if (card.id === 'sales' || card.id === 'totalSales') {
+      return {
         ...card,
-        value: stats?.[card.id] ?? 0,
+        value: sales ?? 0,
+        growth: response?.data?.growth ?? stats?.growth ?? null,
+      };
+    }
+    if (card.id === "customers" || card.id === "totalCustomers") {
+      return {
+        ...card,
+        value: total ?? 0,
         growth: stats?.growth ?? null,
-      }));
-    }, [orderedCards, stats]);
+      };
+    }
+    if (card.id === "products" || card.id === "totalProducts") {
+      return {
+        ...card,
+        value: allProduct ?? 0,
+        growth: stats?.growth ?? null,
+      };
+    }
+
+    return {
+      ...card,
+      value: stats?.[card.id] ?? 0,
+      growth: stats?.growth ?? null,
+    };
+  });
+}, [orderedCards, stats, sales,total,allProduct, response]);
   return (
     <div>
       {/* Header */}
