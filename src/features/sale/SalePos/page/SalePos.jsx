@@ -50,9 +50,9 @@ export default function SalePos() {
       const current = items.find((item) => item.id === product.id);
       if (current) {
         if (Number(current.quantity) >= stock) return items;
-        return items.map((item) => item.id === product.id
+        return items.map((item) => (item.id === product.id
           ? { ...item, stock_qty: stock, quantity: item.quantity + 1 }
-          : item);
+          : item));
       }
 
       return [...items, { ...product, quantity: 1 }];
@@ -63,45 +63,63 @@ export default function SalePos() {
   async function completeSale() {
     setCheckoutError("");
     const totals = calculateSaleTotals(cart, discount);
-    const amountPaidValid = /^\d+(?:\.\d{1,2})?$/.test(String(amountPaid));
-    const paidCents = toCents(amountPaid);
-    if (!cart.length || !totals.discountValid || !totals.discountWithinSubtotal || !amountPaidValid || paidCents < totals.totalCents) {
+    const amountPaidValid = /^\d+(?:\.\d{1,2})?$/.test(String(amountPaid).trim());
+
+    if (!cart.length || !totals.discountValid || !totals.discountWithinSubtotal || !amountPaidValid) {
+      setCheckoutError("Review the cart discount and amount paid before completing the sale.");
+      return;
+    }
+
+    const paidCents = toCents(String(amountPaid).trim());
+    if (paidCents < totals.totalCents) {
       setCheckoutError("Review the cart discount and amount paid before completing the sale.");
       return;
     }
 
     idempotencyKey.current ??= createIdempotencyKey();
+
+    const payload = {
+      idempotency_key: idempotencyKey.current,
+      customer_id: customer?.id ?? null,
+      payment_method: paymentMethod,
+      amount_paid: fromCents(paidCents),
+      discount: fromCents(totals.discountCents),
+      items: cart.map((item) => ({
+        product_id: item.id,
+        quantity: item.quantity,
+      })),
+    };
+
     try {
-      const response = await mutateAsync({
-        idempotency_key: idempotencyKey.current,
-        customer_id: customer?.id ?? null,
-        payment_method: paymentMethod,
-        amount_paid: fromCents(paidCents),
-        discount: fromCents(totals.discountCents),
-        items: cart.map((item) => ({
-          product_id: item.id,
-          quantity: item.quantity,
-        })),
-      });
+      const response = await mutateAsync(payload);
       const sale = response?.data ?? response;
+      console.log("Created sale response:", sale);
+
       setReceipt({
         ...sale,
+        payment_method: sale?.payment_method ?? paymentMethod,
         customer: sale?.customer
           ? {
-            ...sale.customer,
-            address: sale.customer.address ?? customer?.address,
-            phone: sale.customer.phone ?? customer?.phone,
-          }
+              ...sale.customer,
+              address: sale.customer.address ?? customer?.address,
+              phone: sale.customer.phone ?? customer?.phone,
+            }
           : customer ?? null,
       });
+
       setCart([]);
       setCustomer(null);
       setDiscount("0");
       setAmountPaid("");
       setPaymentMethod("cash");
       idempotencyKey.current = null;
-    } catch (error) {
-      setCheckoutError(error?.response?.data?.message || "Sale could not be completed. Review the cart and try again.");
+    } catch (err) {
+      console.error("Complete sale failed:", err);
+      setCheckoutError(
+        err?.response?.data?.message ||
+          err?.message ||
+          "Sale could not be completed. Review the cart and try again."
+      );
     }
   }
 

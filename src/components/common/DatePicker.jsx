@@ -11,89 +11,66 @@ function DatePicker({
   value = null,
   onChange,
   placeholder = "Select date",
+  prefixLabel = "Today:",
 }) {
-  const [selectedDate, setSelectedDate] = useState(
-    value ? new Date(value) : new Date()
-  );
+  const parseDate = (val) => {
+    if (!val) return null;
+    const d = val instanceof Date ? val : new Date(val);
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
 
+  const [selectedDate, setSelectedDate] = useState(() => parseDate(value));
   const [currentMonth, setCurrentMonth] = useState(
-    value ? new Date(value) : new Date()
+    () => parseDate(value) || new Date()
   );
-
   const [isOpen, setIsOpen] = useState(false);
 
   const pickerRef = useRef(null);
 
+  // Sync ពេល prop `value` ផ្លាស់ប្តូរពីខាងក្រៅ
+  useEffect(() => {
+    const parsed = parseDate(value);
+    setSelectedDate(parsed);
+    if (parsed) {
+      setCurrentMonth(parsed);
+    }
+  }, [value]);
+
   // Close when click outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (
-        pickerRef.current &&
-        !pickerRef.current.contains(event.target)
-      ) {
+      if (pickerRef.current && !pickerRef.current.contains(event.target)) {
         setIsOpen(false);
       }
     };
 
     document.addEventListener("mousedown", handleClickOutside);
-
-    return () => {
-      document.removeEventListener(
-        "mousedown",
-        handleClickOutside
-      );
-    };
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Month names
   const monthNames = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
   ];
 
-  // Format date
   const formatDate = (date) => {
     if (!date) return "";
-
     const day = String(date.getDate()).padStart(2, "0");
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const year = date.getFullYear();
-
     return `${day}/${month}/${year}`;
   };
 
-  // Get calendar days
   const getCalendarDays = () => {
     const year = currentMonth.getFullYear();
     const month = currentMonth.getMonth();
 
     const firstDay = new Date(year, month, 1).getDay();
-
-    const daysInMonth = new Date(
-      year,
-      month + 1,
-      0
-    ).getDate();
-
-    const previousMonthDays = new Date(
-      year,
-      month,
-      0
-    ).getDate();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const previousMonthDays = new Date(year, month, 0).getDate();
 
     const days = [];
 
-    // Previous month
     for (let i = firstDay - 1; i >= 0; i--) {
       days.push({
         day: previousMonthDays - i,
@@ -101,7 +78,6 @@ function DatePicker({
       });
     }
 
-    // Current month
     for (let i = 1; i <= daysInMonth; i++) {
       days.push({
         day: i,
@@ -109,9 +85,7 @@ function DatePicker({
       });
     }
 
-    // Next month
     let nextDay = 1;
-
     while (days.length < 42) {
       days.push({
         day: nextDay++,
@@ -122,18 +96,12 @@ function DatePicker({
     return days;
   };
 
-  // Change month
   const changeMonth = (amount) => {
     setCurrentMonth(
-      new Date(
-        currentMonth.getFullYear(),
-        currentMonth.getMonth() + amount,
-        1
-      )
+      new Date(currentMonth.getFullYear(), currentMonth.getMonth() + amount, 1)
     );
   };
 
-  // Select date
   const handleSelectDate = (day, currentMonthDay) => {
     if (!currentMonthDay) return;
 
@@ -144,65 +112,42 @@ function DatePicker({
     );
 
     setSelectedDate(date);
-
-    if (onChange) {
-      onChange(date);
-    }
-
+    if (onChange) onChange(date);
     setIsOpen(false);
   };
 
-  // Today
   const handleToday = () => {
     const today = new Date();
-
     setSelectedDate(today);
     setCurrentMonth(today);
-
-    if (onChange) {
-      onChange(today);
-    }
-
+    if (onChange) onChange(today);
     setIsOpen(false);
   };
 
-  // Clear
   const handleClear = () => {
     setSelectedDate(null);
-
-    if (onChange) {
-      onChange(null);
-    }
-
+    if (onChange) onChange(null);
     setIsOpen(false);
   };
 
-  // Check selected
-  const isSelected = (day) => {
-    if (!selectedDate) return false;
-
+  const isSelected = (day, currentMonthDay) => {
+    if (!selectedDate || !currentMonthDay) return false;
     return (
       selectedDate.getDate() === day &&
-      selectedDate.getMonth() ===
-        currentMonth.getMonth() &&
-      selectedDate.getFullYear() ===
-        currentMonth.getFullYear()
+      selectedDate.getMonth() === currentMonth.getMonth() &&
+      selectedDate.getFullYear() === currentMonth.getFullYear()
     );
   };
 
   return (
-    <div
-      ref={pickerRef}
-      className="relative w-[260px]"
-    >
-      {/* Input */}
+    <div ref={pickerRef} className="relative w-[230px]">
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className="
           w-full
           h-10
-          px-4
+          px-3.5
           flex
           items-center
           justify-between
@@ -216,33 +161,23 @@ function DatePicker({
           cursor-pointer
         "
       >
-        <div className="flex items-center gap-3">
-          <CalendarDays
-            size={17}
-            className="text-gray-700"
-          />
-            Today:
-          <span
-            className={
-              selectedDate
-                ? "text-gray-900"
-                : "text-gray-400"
-            }
-          >
-            {selectedDate
-              ? formatDate(selectedDate)
-              : placeholder}
+        <div className="flex items-center gap-2 truncate">
+          <CalendarDays size={16} className="text-gray-700 shrink-0" />
+          {prefixLabel && (
+            <span className="text-gray-600 shrink-0">{prefixLabel}</span>
+          )}
+          <span className={`truncate ${selectedDate ? "text-gray-900" : "text-gray-400"}`}>
+            {selectedDate ? formatDate(selectedDate) : placeholder}
           </span>
         </div>
 
         {isOpen ? (
-          <ChevronUp size={17} />
+          <ChevronUp size={16} className="shrink-0" />
         ) : (
-          <ChevronDown size={17} />
+          <ChevronDown size={16} className="shrink-0" />
         )}
       </button>
 
-      {/* Calendar */}
       {isOpen && (
         <div
           className="
@@ -259,122 +194,62 @@ function DatePicker({
             p-3
           "
         >
-          {/* Header */}
           <div className="flex items-center justify-between">
             <button
               type="button"
               onClick={() => changeMonth(-1)}
-              className="
-                flex
-                h-8
-                w-8
-                items-center
-                justify-center
-                rounded-full
-                hover:bg-gray-100
-                cursor-pointer
-              "
+              className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100 cursor-pointer"
             >
               <ChevronLeft size={18} />
             </button>
 
-            <div className="flex items-center gap-1">
-              <span className="text-sm font-semibold">
-                {String(
-                  currentMonth.getMonth() + 1
-                ).padStart(2, "0")}
-                /
-                {currentMonth.getFullYear()}
-              </span>
-            </div>
+            <span className="text-sm font-semibold">
+              {String(currentMonth.getMonth() + 1).padStart(2, "0")}/
+              {currentMonth.getFullYear()}
+            </span>
 
             <button
               type="button"
               onClick={() => changeMonth(1)}
-              className="
-                flex
-                h-8
-                w-8
-                items-center
-                justify-center
-                rounded-full
-                hover:bg-gray-100
-                cursor-pointer
-              "
+              className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-gray-100 cursor-pointer"
             >
               <ChevronRight size={18} />
             </button>
           </div>
 
-          {/* Month title */}
           <div className="mt-2 px-2">
             <p className="text-sm font-semibold">
-              {monthNames[currentMonth.getMonth()]}{" "}
-              {currentMonth.getFullYear()}
+              {monthNames[currentMonth.getMonth()]} {currentMonth.getFullYear()}
             </p>
           </div>
 
-          {/* Weekdays */}
           <div className="grid grid-cols-7 mt-3">
-            {[
-              "Su",
-              "Mo",
-              "Tu",
-              "We",
-              "Th",
-              "Fr",
-              "Sa",
-            ].map((day) => (
+            {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
               <div
                 key={day}
-                className="
-                  h-7
-                  flex
-                  items-center
-                  justify-center
-                  text-xs
-                  font-medium
-                  text-gray-700
-                "
+                className="h-7 flex items-center justify-center text-xs font-medium text-gray-700"
               >
                 {day}
               </div>
             ))}
           </div>
 
-          {/* Days */}
           <div className="grid grid-cols-7">
             {getCalendarDays().map((item, index) => (
               <button
                 key={index}
                 type="button"
                 disabled={!item.currentMonth}
-                onClick={() =>
-                  handleSelectDate(
-                    item.day,
-                    item.currentMonth
-                  )
-                }
+                onClick={() => handleSelectDate(item.day, item.currentMonth)}
                 className={`
-                  h-8
-                  w-8
-                  mx-auto
-                  my-[1px]
-                  flex
-                  items-center
-                  justify-center
-                  rounded-md
-                  text-xs
-                  transition
-
+                  h-8 w-8 mx-auto my-[1px] flex items-center justify-center rounded-md text-xs transition
                   ${
                     !item.currentMonth
                       ? "text-gray-300 cursor-default"
                       : "text-gray-800 hover:bg-blue-50 cursor-pointer"
                   }
-
                   ${
-                    isSelected(item.day)
+                    isSelected(item.day, item.currentMonth)
                       ? "bg-gray-700 text-white hover:bg-gray-700"
                       : ""
                   }
@@ -385,17 +260,11 @@ function DatePicker({
             ))}
           </div>
 
-          {/* Footer */}
           <div className="flex items-center justify-between mt-3 px-2">
             <button
               type="button"
               onClick={handleClear}
-              className="
-                text-xs
-                text-blue-600
-                hover:text-blue-800
-                cursor-pointer
-              "
+              className="text-xs text-blue-600 hover:text-blue-800 cursor-pointer"
             >
               Clear
             </button>
@@ -403,12 +272,7 @@ function DatePicker({
             <button
               type="button"
               onClick={handleToday}
-              className="
-                text-xs
-                text-blue-600
-                hover:text-blue-800
-                cursor-pointer
-              "
+              className="text-xs text-blue-600 hover:text-blue-800 cursor-pointer"
             >
               Today
             </button>

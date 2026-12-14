@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import { Printer, Search } from "lucide-react";
 import usePendingOrders from "../../hook/usePendingOrders";
 import usePendingOrderActions from "../../hook/usePendingOrderActions";
 import { formatCurrency, toCents } from "../../utils/posFormat";
@@ -7,6 +7,7 @@ import DeleteModal from "../../../../components/common/Delete";
 import { showToast } from "../../../../utils/toast";
 import AddDepositModal from "../components/AddDepositModal";
 import EditOrderSpecsModal from "../components/EditOrderSpecsModal";
+import SaleReceiptModal from "../../components/SaleReceiptModal";
 
 function unwrapOrder(value) {
   let result = value;
@@ -29,6 +30,51 @@ function getDeposit(order) {
   return payments.reduce((sum, payment) => sum + (Number(payment.amount) || 0), 0);
 }
 
+function buildPendingReceiptData(order) {
+  const customer = order.customer ?? {};
+  const items = getItems(order).map((item, idx) => {
+    const qty = Number(item.quantity ?? 1);
+    const unitPrice = Number(item.unit_price ?? item.selling_price ?? item.product?.selling_price ?? 0);
+    const subtotal = Number(item.subtotal ?? qty * unitPrice);
+    return {
+      id: item.id ?? idx,
+      product_name: item.product?.name ?? item.product_name ?? item.name ?? "Product",
+      sku: item.sku ?? item.product?.sku ?? "—",
+      quantity: qty,
+      unit_price: unitPrice,
+      subtotal,
+    };
+  });
+
+  const computedSubtotal = items.reduce((sum, item) => sum + item.subtotal, 0);
+  const subtotal = Number(order.subtotal ?? computedSubtotal);
+  const discount = Number(order.discount ?? 0);
+  const tax = Number(order.tax ?? 0);
+  const total = Number(order.grand_total ?? order.total ?? Math.max(0, subtotal - discount + tax));
+  const amountPaid = getDeposit(order);
+  const changeAmount = Math.max(0, amountPaid - total);
+
+  return {
+    invoice_no: order.order_no ?? order.invoice_no ?? `PO-${order.id}`,
+    sale_date: order.created_at ?? order.expected_pickup_date ?? order.pickup_date,
+    cashier: order.cashier ?? order.user ?? null,
+    customer: {
+      name: customer.name ?? order.customer_name ?? "Walk-in",
+      phone: customer.phone ?? order.customer_phone ?? "",
+      address: customer.address ?? order.customer_address ?? "",
+    },
+    items,
+    subtotal,
+    discount,
+    tax,
+    total,
+    payment_method: order.payment_method ?? order.payments?.[0]?.payment_method ?? "cash",
+    amount_paid: amountPaid,
+    change_amount: changeAmount,
+    notes: order.note ?? order.notes ?? "",
+  };
+}
+
 function formatPickupDate(value) {
   if (!value) return "—";
   const date = String(value).slice(0, 10);
@@ -41,6 +87,7 @@ export default function PendingOrders() {
   const [depositOrder, setDepositOrder] = useState(null);
   const [specsOrder, setSpecsOrder] = useState(null);
   const [cancelTarget, setCancelTarget] = useState(null);
+  const [receiptOrder, setReceiptOrder] = useState(null);
   const [actionError, setActionError] = useState("");
   const { orders, isLoading, isError, error, refetch } = usePendingOrders(search);
   const {
@@ -143,11 +190,12 @@ export default function PendingOrders() {
       ) : (
         <div aria-busy={isLoading} className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
           {isLoading && <p role="status" className="sr-only">Loading pending orders...</p>}
-          <table className="w-full min-w-[980px] text-left text-sm">
+          <table className="w-full min-w-[1100px] text-left text-sm">
             <thead className="bg-gray-50 text-xs uppercase text-gray-500">
               <tr>
                 <th scope="col" className="px-4 py-3">Customer</th>
                 <th scope="col" className="px-4 py-3">Phone</th>
+                <th scope="col" className="px-4 py-3">Address</th>
                 <th scope="col" className="px-4 py-3">Product</th>
                 <th scope="col" className="px-4 py-3">Specs</th>
                 <th scope="col" className="px-4 py-3">Deposit</th>
@@ -163,6 +211,7 @@ export default function PendingOrders() {
                     <tr key={`skeleton-${index}`} aria-hidden="true" className="animate-pulse">
                       <td className="px-4 py-4"><div className="h-4 w-28 rounded bg-gray-200" /></td>
                       <td className="px-4 py-4"><div className="h-4 w-24 rounded bg-gray-100" /></td>
+                      <td className="px-4 py-4"><div className="h-4 w-28 rounded bg-gray-100" /></td>
                       <td className="px-4 py-4"><div className="h-4 w-32 rounded bg-gray-200" /></td>
                       <td className="px-4 py-4">
                         <div className="space-y-1.5">
@@ -186,11 +235,12 @@ export default function PendingOrders() {
                 </>
               ) : orders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-10 text-center text-sm text-gray-500">No pending orders found.</td>
+                  <td colSpan={9} className="px-4 py-10 text-center text-sm text-gray-500">No pending orders found.</td>
                 </tr>
               ) : orders.map((rawOrder) => {
                 const order = unwrapOrder(rawOrder);
                 const customer = order.customer ?? {};
+                const address = customer.address ?? order.customer_address ?? "";
                 const pickupDate = order.expected_pickup_date ?? order.pickup_date;
                 const pickupDay = pickupDate ? new Date(`${String(pickupDate).slice(0, 10)}T00:00:00`) : null;
                 const overdue = pickupDay && pickupDay < today;
@@ -202,6 +252,9 @@ export default function PendingOrders() {
                   <tr key={order.id} className={overdue ? "bg-red-50/70" : "hover:bg-gray-50"}>
                     <td className="px-4 py-3 font-medium text-gray-900">{customer.name ?? order.customer_name ?? "—"}</td>
                     <td className="px-4 py-3 text-gray-600">{customer.phone ?? order.customer_phone ?? "—"}</td>
+                    <td className="max-w-[200px] px-4 py-3 text-gray-600">
+                      <span className="line-clamp-2">{address || "—"}</span>
+                    </td>
                     <td className="max-w-[260px] px-4 py-3 text-gray-700"><span className="line-clamp-2">{products || "—"}</span></td>
                     <td className="px-4 py-3">
                       {order.cpu_gen || order.ram || order.storage ? (
@@ -218,6 +271,14 @@ export default function PendingOrders() {
                     <td className="px-4 py-3"><span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium capitalize text-amber-800">{order.status ?? "pending"}</span></td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setReceiptOrder(buildPendingReceiptData(order))}
+                          disabled={isBusy}
+                          className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+                        >
+                          <Printer size={13} /> Print Receipt
+                        </button>
                         <button type="button" onClick={() => { setSpecsOrder(order); setActionError(""); }} disabled={isBusy} className="rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">Edit specs</button>
                         <button type="button" onClick={() => collectPayment(order)} disabled={isBusy} className="rounded-md bg-blue-800 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-blue-900 disabled:opacity-50">
                           {isConverting ? "Processing..." : "Collect Payment"}
@@ -236,6 +297,12 @@ export default function PendingOrders() {
         </div>
       )}
 
+      {receiptOrder && (
+        <SaleReceiptModal
+          sale={receiptOrder}
+          onClose={() => setReceiptOrder(null)}
+        />
+      )}
       {depositOrder && (
         <AddDepositModal
           order={depositOrder}
