@@ -27,6 +27,7 @@ import useCategoryState from '../../category/hook/useCategoryState';
 import useGetAllSales from '../../sale/hook/useGetAllSales';
 import useGetAllCustomer from '../../customer/hook/useGetAllCustomer';
 import useGetAllProduct from '../../product/hook/useGetAllProduct';
+import { formatDateParam } from "../utils/dateRange";
 
 function Dashboard() {
   const queryClient = useQueryClient();
@@ -35,6 +36,8 @@ function Dashboard() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
+  const dateFrom = formatDateParam(fromDate);
+  const dateTo = formatDateParam(toDate);
 
   function handleDragEnd(event) {
     const { active, over } = event;
@@ -52,7 +55,7 @@ function Dashboard() {
   const { query } = useGetAllProduct();
   const allProduct = query?.data?.data?.total ?? 0;
   const { total } = useGetAllCustomer();
-  const { data: response } = useGetAllSales();
+  const { data: response } = useGetAllSales({ dateFrom, dateTo });
   const sales = response?.data?.total;
   const { stats } = useCategoryState();
 
@@ -172,25 +175,25 @@ function Dashboard() {
       {/* Sale Cart */}
       <div className='mt-5 flex gap-5 w-[100%] h-[400px]'>
         <div className='w-[38%] min-w-0'>
-          <SaleCart />
+          <SaleCart dateFrom={dateFrom} dateTo={dateTo} />
         </div>
         <div className='w-[30%] min-w-0'>
-          <TopSellingCart />
+          <TopSellingCart dateFrom={dateFrom} dateTo={dateTo} />
         </div>
         <div className='w-[31%] min-w-0'>
-          <SalePayment />
+          <SalePayment dateFrom={dateFrom} dateTo={dateTo} />
         </div>
       </div>
 
       <div className='flex gap-5 w-[100%] h-[400px]'>
         <div className='w-[38%] min-w-0'>
-          <RecentOrder />
+          <RecentOrder dateFrom={dateFrom} dateTo={dateTo} />
         </div>
         <div className='w-[30%] min-w-0'>
           <LowStock />
         </div>
         <div className='w-[31%] min-w-0'>
-          <MounthlySummery />
+          <MounthlySummery dateFrom={dateFrom} dateTo={dateTo} />
         </div>
       </div>
     </div>

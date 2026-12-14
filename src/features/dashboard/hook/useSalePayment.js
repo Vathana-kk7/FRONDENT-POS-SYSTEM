@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import useGetAllSales from '../../sale/hook/useGetAllSales';
+import { filterSalesByDateRange } from '../utils/dateRange';
 
 const PAYMENT_META = {
   cash: { label: 'Cash', color: '#3520B8' },
@@ -27,8 +28,13 @@ export default function useSalePayment(params = {}) {
     paymentStatus,
   });
 
+  const rawSales = useMemo(
+    () => filterSalesByDateRange(query.data?.data?.data, dateFrom, dateTo),
+    [query.data, dateFrom, dateTo]
+  );
+
   const data = useMemo(() => {
-    const salesList = query.data?.data?.data || [];
+    const salesList = rawSales;
     if (!Array.isArray(salesList) || salesList.length === 0) {
       return [];
     }
@@ -66,11 +72,11 @@ export default function useSalePayment(params = {}) {
         color: meta.color,
       };
     });
-  }, [query.data]);
+  }, [rawSales]);
 
   return {
     ...query,
     data,
-    rawSales: query.data?.data?.data || [],
+    rawSales,
   };
 }

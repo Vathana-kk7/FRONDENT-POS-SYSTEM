@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import useGetAllSales from "../../sale/hook/useGetAllSales"; // កែ path តាមគម្រោងអ្នក
+import { filterSalesByDateRange } from "../utils/dateRange";
 
 const MONTHS = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -16,17 +17,24 @@ export function useSaleOverviewData({
   mode = "monthly", // "monthly" | "daily"
   year = new Date().getFullYear(),
   month = new Date().getMonth(), // 0 - 11
+  dateFrom = "",
+  dateTo = "",
 } = {}) {
-  const { data: response, isLoading, isError, error } = useGetAllSales();
+  const { data: response, isLoading, isError, error } = useGetAllSales({
+    perPage: 100,
+    dateFrom,
+    dateTo,
+  });
 
   const { xLabels, pData, hasSales } = useMemo(() => {
-    const rawSales = Array.isArray(response?.data?.data)
+    const sales = Array.isArray(response?.data?.data)
       ? response.data.data
       : Array.isArray(response?.data)
       ? response.data
       : Array.isArray(response)
       ? response
       : [];
+    const rawSales = filterSalesByDateRange(sales, dateFrom, dateTo);
 
     let hasAnyValidSale = false;
 
@@ -104,7 +112,7 @@ export function useSaleOverviewData({
       pData: monthlyTotals.map((val) => Number(val.toFixed(2))),
       hasSales: hasAnyValidSale,
     };
-  }, [response, mode, year, month]);
+  }, [response, mode, year, month, dateFrom, dateTo]);
 
   return {
     xLabels,

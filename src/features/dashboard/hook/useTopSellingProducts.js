@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import useGetAllSales from "../../sale/hook/useGetAllSales";
 import useGetAllProduct from "../../product/hook/useGetAllProduct"; // កែ path ឱ្យត្រូវនឹងគម្រោងអ្នក
+import { filterSalesByDateRange } from "../utils/dateRange";
 
 const EXCLUDED_STATUSES = ["cancelled", "canceled", "void", "refunded"];
 const FALLBACK_IMG = "/src/assets/Images/com.png";
@@ -55,8 +56,13 @@ function extractProductsList(productResult) {
   return [];
 }
 
-export function useTopSellingProducts({ limit = 5, sortBy = "qty" } = {}) {
-  const salesResult = useGetAllSales();
+export function useTopSellingProducts({
+  limit = 5,
+  sortBy = "qty",
+  dateFrom = "",
+  dateTo = "",
+} = {}) {
+  const salesResult = useGetAllSales({ perPage: 100, dateFrom, dateTo });
   const productResult = useGetAllProduct();
 
   const response = salesResult?.data;
@@ -98,13 +104,14 @@ export function useTopSellingProducts({ limit = 5, sortBy = "qty" } = {}) {
       }
     });
 
-    const rawSales = Array.isArray(response?.data?.data)
+    const sales = Array.isArray(response?.data?.data)
       ? response.data.data
       : Array.isArray(response?.data)
       ? response.data
       : Array.isArray(response)
       ? response
       : [];
+    const rawSales = filterSalesByDateRange(sales, dateFrom, dateTo);
 
     const productMap = new Map();
 
@@ -212,7 +219,7 @@ export function useTopSellingProducts({ limit = 5, sortBy = "qty" } = {}) {
       });
 
     return sorted.slice(0, limit);
-  }, [response, productResult, limit, sortBy]);
+  }, [response, productResult, limit, sortBy, dateFrom, dateTo]);
 
   return {
     topProducts,

@@ -29,10 +29,12 @@ function TopSellingSkeleton({ count = 5 }) {
   );
 }
 
-function TopSellingCart({ limit = 5, sortBy = "qty" }) {
+function TopSellingCart({ limit = 5, sortBy = "qty", dateFrom = "", dateTo = "" }) {
   const { topProducts, isLoading, isError } = useTopSellingProducts({
     limit,
     sortBy,
+    dateFrom,
+    dateTo,
   });
 
   return (

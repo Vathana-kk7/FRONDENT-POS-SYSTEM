@@ -2,8 +2,16 @@ import React from 'react';
 import PieChartWithCenterLabel from './PieChartWithCenterLabel';
 import useSalePayment from '../hook/useSalePayment';
 
-function SalePayment({ params }) {
-  const { data, isLoading, isError, error } = useSalePayment(params);
+function SalePayment({
+  params = {},
+  dateFrom = params.dateFrom ?? "",
+  dateTo = params.dateTo ?? "",
+}) {
+  const { data, isLoading, isError, error } = useSalePayment({
+    ...params,
+    dateFrom,
+    dateTo,
+  });
 
   const total = data.reduce((sum, item) => sum + item.value, 0);
 

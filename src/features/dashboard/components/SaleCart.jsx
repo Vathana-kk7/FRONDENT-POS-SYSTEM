@@ -7,7 +7,7 @@ const MONTH_OPTIONS = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-function SaleCart() {
+function SaleCart({ dateFrom = "", dateTo = "" }) {
   const now = new Date();
   const [mode, setMode] = useState("monthly"); // "monthly" | "daily"
   const [selectedYear, setSelectedYear] = useState(now.getFullYear());
@@ -17,6 +17,8 @@ function SaleCart() {
     mode,
     year: selectedYear,
     month: selectedMonth,
+    dateFrom,
+    dateTo,
   });
 
   return (

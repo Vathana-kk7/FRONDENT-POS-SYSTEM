@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import useGetAllCustomer from "../../customer/hook/useGetAllCustomer";
 import useGetAllSales from "../../sale/hook/useGetAllSales";
+import { filterSalesByDateRange } from "../utils/dateRange";
 
 const STATUS_STYLE = {
   Delivered: "bg-green-100 text-green-600",
@@ -77,11 +78,16 @@ function RecentOrderSkeleton({ rows = 5 }) {
   );
 }
 
-function RecentOrder({ limit = 5, viewAllPath = "/saleorder" }) {
+function RecentOrder({
+  limit = 5,
+  viewAllPath = "/saleorder",
+  dateFrom = "",
+  dateTo = "",
+}) {
   const navigate = useNavigate();
 
   const customerQuery = useGetAllCustomer();
-  const salesQuery = useGetAllSales();
+  const salesQuery = useGetAllSales({ perPage: 100, dateFrom, dateTo });
 
   const customersList = useMemo(() => {
     if (Array.isArray(customerQuery?.Customer)) return customerQuery.Customer;
@@ -98,7 +104,11 @@ function RecentOrder({ limit = 5, viewAllPath = "/saleorder" }) {
         .map((c) => [String(c.id), c.name])
     );
 
-    const rawSales = extractArray(salesQuery?.data);
+    const rawSales = filterSalesByDateRange(
+      extractArray(salesQuery?.data),
+      dateFrom,
+      dateTo
+    );
 
     const mapped = rawSales
       .filter((sale) => sale && typeof sale === "object")
@@ -166,7 +176,7 @@ function RecentOrder({ limit = 5, viewAllPath = "/saleorder" }) {
 
     mapped.sort((a, b) => b._ts - a._ts);
     return mapped.slice(0, limit);
-  }, [salesQuery?.data, customersList, limit]);
+  }, [salesQuery?.data, customersList, limit, dateFrom, dateTo]);
 
   return (
     <div className="w-full bg-white shadow-lg mb-5 border border-gray-200 rounded-xl overflow-hidden">

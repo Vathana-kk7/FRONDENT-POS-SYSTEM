@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import useGetAllSales from "../../sale/hook/useGetAllSales";
 import useGetAllCustomer from "../../customer/hook/useGetAllCustomer";
+import { filterSalesByDateRange } from "../utils/dateRange";
 
 const EXCLUDED_STATUSES = ["cancelled", "canceled", "void", "refunded"];
 
@@ -48,14 +49,18 @@ function formatMoney(val) {
   })}`;
 }
 
-function MounthlySummery({ title = "Monthly Summary" }) {
-  const salesQuery = useGetAllSales({ perPage: 100 });
+function MounthlySummery({ title = "Monthly Summary", dateFrom = "", dateTo = "" }) {
+  const salesQuery = useGetAllSales({ perPage: 100, dateFrom, dateTo });
   const customerQuery = useGetAllCustomer();
 
   const isLoading = Boolean(salesQuery?.isLoading || customerQuery?.isLoading);
 
   const summary = useMemo(() => {
-    const rawSales = extractArray(salesQuery?.data);
+    const rawSales = filterSalesByDateRange(
+      extractArray(salesQuery?.data),
+      dateFrom,
+      dateTo
+    );
     const validSales = rawSales.filter((sale) => {
       if (!sale || typeof sale !== "object") return false;
       const status = String(
@@ -112,7 +117,7 @@ function MounthlySummery({ title = "Monthly Summary" }) {
       totalProfit,
       avgOrderValue,
     };
-  }, [salesQuery, customerQuery]);
+  }, [salesQuery, customerQuery, dateFrom, dateTo]);
 
   const rows = [
     {
