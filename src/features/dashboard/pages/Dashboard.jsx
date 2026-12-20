@@ -28,8 +28,10 @@ import useGetAllSales from '../../sale/hook/useGetAllSales';
 import useGetAllCustomer from '../../customer/hook/useGetAllCustomer';
 import useGetAllProduct from '../../product/hook/useGetAllProduct';
 import { formatDateParam } from "../utils/dateRange";
+import { useTranslation } from "../../../utils/i18n";
 
 function Dashboard() {
+  const t = useTranslation();
   const queryClient = useQueryClient();
   const { drage } = useDashboardLayout();
   const [orderedCards, setOrderedCards] = useState(DashboardCards);
@@ -113,21 +115,21 @@ function Dashboard() {
       {/* Header */}
       <div className='flex flex-wrap justify-between items-center gap-3 px-5'>
         <div className='flex gap-3 justify-center items-center'>
-          <Home size={20} color="black" />
-          <h1 className='font-medium text-xl'>Dashboard</h1>
+          <Home size={20} className="text-gray-900" />
+          <h1 className='font-medium text-xl'>{t("Dashboard")}</h1>
         </div>
         <div className='flex flex-wrap items-center gap-3'>
           <DatePicker
             value={fromDate}
             onChange={(date) => setFromDate(date)}
-            prefixLabel="From:"
-            placeholder="Start date"
+            prefixLabel={t("From:")}
+            placeholder={t("Start date")}
           />
           <DatePicker
             value={toDate}
             onChange={(date) => setToDate(date)}
-            prefixLabel="To:"
-            placeholder="End date"
+            prefixLabel={t("To:")}
+            placeholder={t("End date")}
           />
           <button
             type="button"
@@ -136,7 +138,7 @@ function Dashboard() {
             className='flex items-center gap-2 border cursor-pointer border-gray-200 px-4 py-2 bg-blue-800 hover:bg-blue-900 disabled:opacity-70 text-white rounded-lg transition'
           >
             <RefreshCcw size={20} className={isRefreshing ? "animate-spin" : ""} />
-            {isRefreshing ? "Refreshing..." : "Refresh"}
+            {isRefreshing ? t("Refreshing...") : t("Refresh")}
           </button>
         </div>
       </div>

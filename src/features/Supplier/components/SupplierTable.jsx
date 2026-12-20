@@ -43,7 +43,7 @@ function SupplierTable({ suppliers = [], startIndex = 0, isLoading = false, isBu
                 {isLoading ? (
                     <SupplierSkeleton />
                 ) : suppliers.length > 0 ? suppliers.map((sup, index)=>(
-                    <tr key={`${sup.id}-${startIndex + index}`} className="border-b border-gray-200 hover:bg-gray-100 transition-colors">
+                    <tr key={`${sup.id}-${startIndex + index}`} className="dark-table-row border-b border-gray-200 hover:bg-gray-100 transition-colors">
                         <td className="px-6 py-5">{startIndex + index + 1}</td>
                         <td className="px-6 py-5">{sup.name}</td>
                         <td className="px-6 py-5">{sup.contact_person || 'N/A'}</td>

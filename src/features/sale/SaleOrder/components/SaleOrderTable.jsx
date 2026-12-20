@@ -1,48 +1,48 @@
 import { Eye } from "lucide-react";
 import { formatCurrency } from "../../utils/posFormat";
+import { formatAppDateTime } from "../../../../utils/formatSettings";
+import { useTranslation } from "../../../../utils/i18n";
 
 function formatDate(date) {
-  if (!date) return "—";
-  const parsed = new Date(date);
-  return Number.isNaN(parsed.getTime()) ? "—" : new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(parsed);
+  return formatAppDateTime(date);
 }
 
 export default function SaleOrderTable({ sales = [], isLoading, isError, onView }) {
+  const t = useTranslation();
   return (
     <div className="mt-5 max-h-[575px] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm">
       <table className="min-w-full text-sm">
         <thead className="sticky top-0 z-10 bg-gray-100 text-left text-gray-700">
           <tr>
-            <th className="px-5 py-4 font-semibold">Invoice Number</th>
-            <th className="px-5 py-4 font-semibold">Customer</th>
-            <th className="px-5 py-4 font-semibold">Sale Date</th>
-            <th className="px-5 py-4 font-semibold">Cashier</th>
-            <th className="px-5 py-4 text-right font-semibold">Total</th>
-            <th className="px-5 py-4 font-semibold">Payment Method</th>
-            <th className="px-5 py-4 font-semibold">Payment Status</th>
-            <th className="px-5 py-4 text-center font-semibold">Actions</th>
+            <th className="px-5 py-4 font-semibold">{t("Invoice Number")}</th>
+            <th className="px-5 py-4 font-semibold">{t("Customer")}</th>
+            <th className="px-5 py-4 font-semibold">{t("Location")}</th>
+            <th className="px-5 py-4 font-semibold">{t("Sale Date")}</th>
+            <th className="px-5 py-4 font-semibold">{t("Cashier")}</th>
+            <th className="px-5 py-4 text-right font-semibold">{t("Total")}</th>
+            <th className="px-5 py-4 font-semibold">{t("Payment Method")}</th>
+            <th className="px-5 py-4 font-semibold">{t("Payment Status")}</th>
+            <th className="px-5 py-4 text-center font-semibold">{t("Actions")}</th>
           </tr>
         </thead>
         <tbody>
           {isLoading ? (
             Array.from({ length: 6 }, (_, index) => (
               <tr key={`loading-${index}`} className="animate-pulse border-t border-gray-100">
-                {Array.from({ length: 8 }, (_, cell) => (
+                {Array.from({ length: 9 }, (_, cell) => (
                   <td key={cell} className="px-5 py-5"><div className="h-4 rounded bg-gray-200" /></td>
                 ))}
               </tr>
             ))
           ) : isError ? (
-            <tr><td colSpan={8} className="px-5 py-12 text-center text-red-600">Sales could not be loaded. Refresh and try again.</td></tr>
+            <tr><td colSpan={9} className="px-5 py-12 text-center text-red-600">{t("Sales could not be loaded. Refresh and try again.")}</td></tr>
           ) : sales.length === 0 ? (
-            <tr><td colSpan={8} className="px-5 py-12 text-center text-gray-500">No sales match these filters.</td></tr>
+            <tr><td colSpan={9} className="px-5 py-12 text-center text-gray-500">{t("No sales match these filters.")}</td></tr>
           ) : sales.map((sale) => (
             <tr key={sale.id} className="border-t border-gray-100 transition hover:bg-blue-50">
               <td className="px-5 py-4 font-semibold text-blue-800">{sale.invoice_no}</td>
-              <td className="px-5 py-4">{sale.customer?.name || "Walk-in"}</td>
+              <td className="px-5 py-4">{sale.customer?.name || t("Walk-in")}</td>
+              <td className="px-5 py-4">{sale.customer?.address || "—"}</td>
               <td className="px-5 py-4">{formatDate(sale.sale_date)}</td>
               <td className="px-5 py-4">{sale.cashier?.name || "—"}</td>
               <td className="px-5 py-4 text-right font-medium">{formatCurrency(sale.total)}</td>

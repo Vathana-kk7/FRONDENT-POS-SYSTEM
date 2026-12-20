@@ -1,8 +1,18 @@
-import React, { useState } from 'react'
-import {transferRequestData } from '../data/ReportData'
+import React from 'react'
 
-function ImformationTransferRequest() {
-    const [cart,setCart]=useState(transferRequestData)
+function ImformationTransferRequest({ transfers = [] }) {
+  const totals = new Map();
+  transfers.forEach((transfer) => {
+    const requester = transfer.requester?.name;
+    if (!requester) return;
+    totals.set(requester, (totals.get(requester) ?? 0) + 1);
+  });
+  const total = transfers.length;
+  const cart = Array.from(totals, ([location, totalTransfers]) => ({
+    location,
+    totalTransfers,
+    percentage: total ? `${((totalTransfers / total) * 100).toFixed(1)}%` : "0%",
+  })).sort((a, b) => b.totalTransfers - a.totalTransfers);
   return (
     <div className='px-5 p-5 rounded-lg shadow-lg border border-gray-200'>
         <h1 className='font-bold text-md text-blue-900 mb-5'>Transfer by Requester</h1>
@@ -44,9 +54,8 @@ function ImformationTransferRequest() {
                 <tfoot className="font-semibold">
                         <tr className="border-t border-gray-200" >
                             <td className="px-5 py-2">Total</td>
-                            <td className="px-5 pl-26 py-2">21</td>
-                            <td className="px-5 py-2">124</td>
-                            <td className="px-5 py-2">100%</td>
+                            <td className="px-5 pl-26 py-2">{total}</td>
+                            <td className="px-5 py-2">{total ? "100%" : "0%"}</td>
                         </tr>
                     </tfoot>
             </table>

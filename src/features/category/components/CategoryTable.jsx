@@ -59,7 +59,7 @@ function CategoryTable({ category = [], isLoading = false, isError }) {
             return (
               <div
                 key={categoryKey}
-                className="grid grid-cols-[minmax(250px,1fr)_minmax(250px,2fr)_120px_120px] items-center gap-4 min-h-[75px] px-6 bg-gray-50/50 border-b border-gray-200 hover:bg-gray-100 transition-all"
+                className="category-table-row grid grid-cols-[minmax(250px,1fr)_minmax(250px,2fr)_120px_120px] items-center gap-4 min-h-[75px] px-6 bg-gray-50/50 border-b border-gray-200 hover:bg-gray-100 transition-all"
               >
                 {/* CATEGORY NAME */}
                 <div className="min-w-0">

@@ -17,7 +17,7 @@ export default function UserAllTable({ users, roles, selectedIds, isLoading, onT
         <tbody className="divide-y divide-gray-100">
           {isLoading && <tr><td colSpan="10" className="px-4 py-12 text-center text-gray-500">Loading users...</td></tr>}
           {!isLoading && users.length === 0 && <tr><td colSpan="10" className="px-4 py-12 text-center text-gray-500">No users match these filters.</td></tr>}
-          {!isLoading && users.map((user, index) => <tr key={user.id} className="hover:bg-gray-50">
+          {!isLoading && users.map((user, index) => <tr key={user.id} className="dark-table-row hover:bg-gray-50">
             <td className="px-4 py-3"><input type="checkbox" aria-label={`Select ${user.name}`} checked={selectedIds.includes(user.id)} onChange={() => onToggleSelection(user.id)} /></td>
             <td className="px-4 py-3"><div className="flex min-w-[180px] items-center gap-3"><div className={`flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-semibold text-white ${colors[index % colors.length]}`}>{user.avatar ? <img src={user.avatar} alt="" className="h-full w-full object-cover" /> : initials(user.name)}</div><span className="font-medium text-gray-900">{user.name}</span></div></td>
             <td className="px-4 py-3 text-gray-700">{user.email}</td>

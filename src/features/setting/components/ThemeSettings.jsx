@@ -1,5 +1,6 @@
 import { Monitor, Moon, Sun } from "lucide-react";
 import React from "react";
+import { useTranslation } from "../../../utils/i18n";
 
 function ThemeSettings({
   theme,
@@ -8,22 +9,23 @@ function ThemeSettings({
   setPrimaryColor,
   sidebarStyle,
   setSidebarStyle,
-  settings,
-  toggleSetting,
+  compactMode,
+  setCompactMode,
   Toggle,
 }) {
+  const t = useTranslation();
   return (
     <div>
       {/* ================= THEME SETTINGS ================= */}
       <div className="rounded-lg border border-gray-200 bg-white p-5">
 
         <h2 className="mb-5 text-base font-bold text-gray-900">
-          Theme Settings
+          {t("Theme Settings")}
         </h2>
 
         {/* Theme Mode */}
         <label className="mb-2 block text-xs font-semibold">
-          Theme Mode
+          {t("Theme Mode")}
         </label>
 
         <div className="grid grid-cols-3 gap-2">
@@ -43,14 +45,14 @@ function ThemeSettings({
               }`}
             >
               <Icon size={17} />
-              {name}
+              {t(name)}
             </button>
           ))}
         </div>
 
         {/* Primary Color */}
         <label className="mb-3 mt-5 block text-xs font-semibold">
-          Primary Color
+          {t("Primary Color")}
         </label>
 
         <div className="flex items-center gap-5">
@@ -90,7 +92,7 @@ function ThemeSettings({
 
         {/* Sidebar Style */}
         <label className="mb-2 mt-5 block text-xs font-semibold">
-          Sidebar Style
+          {t("Sidebar Style")}
         </label>
 
         <div className="grid grid-cols-2 gap-2">
@@ -105,7 +107,7 @@ function ThemeSettings({
                   : "border-gray-200"
               }`}
             >
-              {style}
+              {t(style)}
             </button>
           ))}
         </div>
@@ -114,17 +116,17 @@ function ThemeSettings({
         <div className="mt-5 flex items-center justify-between">
           <div>
             <p className="text-sm font-semibold">
-              Compact Mode
+              {t("Compact Mode")}
             </p>
 
             <p className="text-xs text-gray-400">
-              Reduce spacing and padding for more content
+              {t("Reduce spacing and padding for more content")}
             </p>
           </div>
 
           <Toggle
-            enabled={settings.compactMode}
-            onClick={() => toggleSetting("compactMode")}
+            enabled={compactMode}
+            onClick={() => setCompactMode(!compactMode)}
           />
         </div>
 

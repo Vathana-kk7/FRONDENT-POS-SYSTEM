@@ -1,118 +1,120 @@
-import { CalendarDays, ChevronDown } from 'lucide-react'
-import React from 'react'
+import { ChevronDown } from 'lucide-react'
+import { useGeneralSettings } from "../../../context/GeneralSettingsContext";
+import { useTranslation } from "../../../utils/i18n";
 
 function GeneralSettings() {
+  const t = useTranslation();
+  const {
+    storeName,
+    currency,
+    dateFormat,
+    timeFormat,
+    language,
+    timezone,
+    updateSetting,
+  } = useGeneralSettings();
+
   return (
-    <div>{/* ================= GENERAL SETTINGS ================= */}
-          <div className="rounded-lg border border-gray-200 bg-white p-5">
+    <div>
+      <div className="rounded-lg border border-gray-200 bg-white p-5">
 
-            <h2 className="mb-5 text-base font-bold text-gray-900">
-              General Settings
-            </h2>
+        <h2 className="mb-5 text-base font-bold text-gray-900">
+          {t("General Settings")}
+        </h2>
 
-            {/* Store Name */}
-            <div className="mb-4">
-              <label className="mb-2 block text-xs font-semibold">
-                Store Name
-              </label>
+        <div className="mb-4">
+          <label htmlFor="settings-store-name" className="mb-2 block text-xs font-semibold">
+            {t("Store Name")}
+          </label>
+          <input
+            id="settings-store-name"
+            type="text"
+            value={storeName}
+            onChange={(event) => updateSetting("storeName", event.target.value)}
+            className="h-10 w-full rounded-md border border-gray-200 px-3 text-sm outline-none transition-all focus:border-purple-500"
+          />
+        </div>
 
-              <input
-                type="text"
-                defaultValue="Top Most Systems Ltd"
-                className="h-10 w-full rounded-md border border-gray-200 px-3 text-sm outline-none transition-all focus:border-purple-500"
-              />
-            </div>
+        <div className="mb-4">
+          <label htmlFor="settings-currency" className="mb-2 block text-xs font-semibold">
+            {t("Currency")}
+          </label>
+          <div className="relative">
+            <select
+              id="settings-currency"
+              value={currency}
+              onChange={(event) => updateSetting("currency", event.target.value)}
+              className="h-10 w-full appearance-none rounded-md border border-gray-200 bg-white px-3 text-sm outline-none focus:border-purple-500"
+            >
+              <option value="USD">USD - US Dollar</option>
+              <option value="KHR">KHR - Cambodian Riel</option>
+              <option value="EUR">EUR - Euro</option>
+            </select>
+            <ChevronDown size={16} className="pointer-events-none absolute right-3 top-3 text-gray-500" />
+          </div>
+        </div>
 
-            {/* Currency */}
-            <div className="mb-4">
-              <label className="mb-2 block text-xs font-semibold">
-                Currency
-              </label>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label htmlFor="settings-date-format" className="text-xs font-semibold">
+            {t("Date Format")}
+            <select
+              id="settings-date-format"
+              value={dateFormat}
+              onChange={(event) => updateSetting("dateFormat", event.target.value)}
+              className="mt-2 h-10 w-full rounded-md border border-gray-200 bg-white px-3 text-sm font-normal outline-none focus:border-purple-500"
+            >
+              <option value="weekday">May 28, 2024 (Wed)</option>
+              <option value="dd/MM/yyyy">DD/MM/YYYY</option>
+              <option value="MM/dd/yyyy">MM/DD/YYYY</option>
+              <option value="yyyy-MM-dd">YYYY-MM-DD</option>
+            </select>
+          </label>
 
-              <div className="relative">
-                <select className="h-10 w-full appearance-none rounded-md border border-gray-200 bg-white px-3 text-sm outline-none focus:border-purple-500">
-                  <option>USD - US Dollar</option>
-                  <option>KHR - Cambodian Riel</option>
-                  <option>EUR - Euro</option>
-                </select>
+          <label htmlFor="settings-time-format" className="text-xs font-semibold">
+            {t("Time Format")}
+            <select
+              id="settings-time-format"
+              value={timeFormat}
+              onChange={(event) => updateSetting("timeFormat", event.target.value)}
+              className="mt-2 h-10 w-full rounded-md border border-gray-200 bg-white px-3 text-sm font-normal outline-none focus:border-purple-500"
+            >
+              <option value="12h">12 Hour (02:30 PM)</option>
+              <option value="24h">24 Hour (14:30)</option>
+            </select>
+          </label>
+        </div>
 
-                <ChevronDown
-                  size={16}
-                  className="pointer-events-none absolute right-3 top-3 text-gray-500"
-                />
-              </div>
-            </div>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label htmlFor="settings-language" className="text-xs font-semibold">
+            {t("Language")}
+            <select
+              id="settings-language"
+              value={language}
+              onChange={(event) => updateSetting("language", event.target.value)}
+              className="mt-2 h-10 w-full rounded-md border border-gray-200 bg-white px-3 text-sm font-normal outline-none focus:border-purple-500"
+            >
+              <option value="en">English</option>
+              <option value="km">Khmer</option>
+            </select>
+          </label>
 
-            {/* Date / Time */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-              <div>
-                <label className="mb-2 block text-xs font-semibold">
-                  Date Format
-                </label>
-
-                <div className="relative">
-                  <input
-                    type="text"
-                    defaultValue="May 28, 2024 (Wed)"
-                    className="h-10 w-full rounded-md border border-gray-200 px-3 pr-9 text-sm outline-none focus:border-purple-500"
-                  />
-
-                  <CalendarDays
-                    size={16}
-                    className="absolute right-3 top-3 text-gray-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-xs font-semibold">
-                  Time Format
-                </label>
-
-                <div className="relative">
-                  <select className="h-10 w-full appearance-none rounded-md border border-gray-200 bg-white px-3 text-sm outline-none focus:border-purple-500">
-                    <option>12 Hour (02:30 PM)</option>
-                    <option>24 Hour (14:30)</option>
-                  </select>
-
-                  <ChevronDown
-                    size={16}
-                    className="pointer-events-none absolute right-3 top-3 text-gray-500"
-                  />
-                </div>
-              </div>
-
-            </div>
-
-            {/* Language / Timezone */}
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-              <div>
-                <label className="mb-2 block text-xs font-semibold">
-                  Language
-                </label>
-
-                <select className="h-10 w-full rounded-md border border-gray-200 bg-white px-3 text-sm outline-none focus:border-purple-500">
-                  <option>English</option>
-                  <option>Khmer</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-xs font-semibold">
-                  Timezone
-                </label>
-
-                <select className="h-10 w-full rounded-md border border-gray-200 bg-white px-3 text-sm outline-none focus:border-purple-500">
-                  <option>(UTC+01:00) West Africa Time</option>
-                  <option>(UTC+07:00) Bangkok, Hanoi, Phnom Penh</option>
-                </select>
-              </div>
-
-            </div>
-          </div></div>
-  )
+          <label htmlFor="settings-timezone" className="text-xs font-semibold">
+            {t("Timezone")}
+            <select
+              id="settings-timezone"
+              value={timezone}
+              onChange={(event) => updateSetting("timezone", event.target.value)}
+              className="mt-2 h-10 w-full rounded-md border border-gray-200 bg-white px-3 text-sm font-normal outline-none focus:border-purple-500"
+            >
+              <option value="Asia/Phnom_Penh">(UTC+07:00) Phnom Penh</option>
+              <option value="Asia/Bangkok">(UTC+07:00) Bangkok</option>
+              <option value="UTC">(UTC+00:00) Coordinated Universal Time</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default GeneralSettings

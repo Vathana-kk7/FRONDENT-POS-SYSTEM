@@ -1,78 +1,27 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 
-function RecentOrder() {
-  const orders = [
-    {
-      id: 'INV-0001',
-      customer: 'John Cena',
-      total: '$1,290.00',
-      status: 'Delivered',
-      date: '30 May, 2024',
-    },
-    {
-      id: 'INV-0002',
-      customer: 'Lola Akindele',
-      total: '$590.00',
-      status: 'Processing',
-      date: '30 May, 2024',
-    },
-    {
-      id: 'INV-0003',
-      customer: 'Lilian Owagbie',
-      total: '$2,310.00',
-      status: 'Pending',
-      date: '30 May, 2024',
-    },
-    {
-      id: 'INV-0004',
-      customer: 'Jack Sparrow',
-      total: '$750.00',
-      status: 'Delivered',
-      date: '29 May, 2024',
-    },
-    {
-      id: 'INV-0005',
-      customer: 'Tony Stark',
-      total: '$1,120.00',
-      status: 'Cancelled',
-      date: '29 May, 2024',
-    },
-    {
-      id: 'INV-0004',
-      customer: 'Jack Sparrow',
-      total: '$750.00',
-      status: 'Delivered',
-      date: '29 May, 2024',
-    },
-    {
-      id: 'INV-0005',
-      customer: 'Tony Stark',
-      total: '$1,120.00',
-      status: 'Cancelled',
-      date: '29 May, 2024',
-    },
-    {
-      id: 'INV-0004',
-      customer: 'Jack Sparrow',
-      total: '$750.00',
-      status: 'Delivered',
-      date: '29 May, 2024',
-    },
-    {
-      id: 'INV-0005',
-      customer: 'Tony Stark',
-      total: '$1,120.00',
-      status: 'Cancelled',
-      date: '29 May, 2024',
-    },
-  ];
+function RecentOrder({ transfers = [] }) {
+  const orders = [...transfers]
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    .slice(0, 9)
+    .map((transfer) => ({
+      id: transfer.transfer_no,
+      customer: `${transfer.source_warehouse?.name ?? "—"} -> ${transfer.destination_warehouse?.name ?? "—"}`,
+      status: transfer.status,
+      date: transfer.created_at
+        ? new Date(transfer.created_at).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" })
+        : "—",
+    }));
 
   const statusStyle = {
     Delivered: 'bg-green-100 text-green-600',
+    Completed: 'bg-green-100 text-green-600',
     Processing: 'bg-blue-100 text-blue-600',
+    'In Transit': 'bg-blue-100 text-blue-600',
     Pending: 'bg-orange-100 text-orange-600',
     Cancelled: 'bg-red-100 text-red-600',
+    'Partially Fulfilled': 'bg-purple-100 text-purple-600',
   };
 
   return (

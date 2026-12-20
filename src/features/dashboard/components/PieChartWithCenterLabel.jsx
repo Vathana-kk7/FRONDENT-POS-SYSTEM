@@ -3,8 +3,8 @@ import { PieChart } from '@mui/x-charts/PieChart';
 import { useDrawingArea } from '@mui/x-charts/hooks';
 import { styled } from '@mui/material/styles';
 
-const StyledText = styled('text')(({ theme }) => ({
-  fill: theme.palette.text.primary,
+const StyledText = styled('text')(() => ({
+  fill: 'var(--app-chart-text, currentColor)',
   textAnchor: 'middle',
   dominantBaseline: 'central',
   fontSize: 20,

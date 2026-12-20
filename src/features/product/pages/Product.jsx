@@ -34,8 +34,10 @@ import useEditeProduct from "../hook/useEditeProduct";
 import useDeleteProduct from "../hook/useDeleteProduct";
 import useProductState from "../hook/useProductState";
 import ProductExport from "../components/ProductExport";
+import { useTranslation } from "../../../utils/i18n";
 
 function Product() {
+  const t = useTranslation();
   // =========================================================
   // Product Layout
   // =========================================================
@@ -206,7 +208,7 @@ const displayCards = useMemo(() => {
         =================================================== */}
         <div className="flex justify-between items-center">
           <h1 className="text-xl font-medium">
-            Products
+            {t("Products")}
           </h1>
           <div className="flex gap-3">
 
@@ -232,7 +234,7 @@ const displayCards = useMemo(() => {
               <Plus size={20} />
 
               <span className="ms-2">
-                Add Product
+                {t("Add Product")}
               </span>
             </button>
 
@@ -320,7 +322,7 @@ const displayCards = useMemo(() => {
           >
 
             <h1 className="font-semibold text-gray-600">
-              Showing {from} to {to} of {total} products
+              {t("Showing")} {from} {t("to")} {to} {t("of")} {total} {t("Products")}
             </h1>
 
             <ProductPagination
@@ -382,8 +384,8 @@ const displayCards = useMemo(() => {
       {isDeleteOpen && (
         <DeleteModal
           item={selectedProduct}
-          title="Delete Product?"
-          message="Are you sure you want to delete this product?"
+          title={t("Delete Product?")}
+          message={t("Are you sure you want to delete this product?")}
           isPending={isDeleting}
           onClose={closeDelete}
           onConfirm={handleConfirmDelete}

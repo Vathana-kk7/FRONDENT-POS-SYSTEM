@@ -2,19 +2,27 @@ import Box from '@mui/material/Box';
 import { LineChart } from '@mui/x-charts/LineChart';
 
 const margin = { right: 24 };
-const uData = [4000, 3000, 2000, 2780, 1890, 2390, 3490];
-const pData = [2400, 1398, 9800, 3908, 4800, 3800, 4300];
-const xLabels = [
-  'Page A',
-  'Page B',
-  'Page C',
-  'Page D',
-  'Page E',
-  'Page F',
-  'Page G',
-];
-
-export default function CustomLineMarks() {
+export default function CustomLineMarks({ transfers = [] }) {
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - (6 - index));
+    return date;
+  });
+  const uData = days.map((day) => transfers.filter((transfer) => {
+    const created = transfer.created_at ? new Date(transfer.created_at) : null;
+    return created && created.toDateString() === day.toDateString();
+  }).reduce((sum, transfer) => sum + (transfer.items ?? []).reduce(
+    (itemsSum, item) => itemsSum + Number(item.quantity ?? 0),
+    0,
+  ), 0));
+  const pData = days.map((day) => transfers.filter((transfer) => {
+    const created = transfer.created_at ? new Date(transfer.created_at) : null;
+    return created
+      && created.toDateString() === day.toDateString()
+      && transfer.status === "Completed";
+  }).length);
+  const xLabels = days.map((day) => day.toLocaleDateString(undefined, { month: "short", day: "numeric" }));
   return (
     <div className='border border-gray-200 rounded-lg p-5 shadow-lg '>
         <h2 className="mb-2 text-md font-semibold">
@@ -25,13 +33,13 @@ export default function CustomLineMarks() {
                 series={[
                 {
                     data: pData,
-                    label: 'pv',
+                    label: 'Completed transfers',
                     shape: 'cross',
                     showMark: ({ index }) => index % 2 === 0,
                 },
                 {
                     data: uData,
-                    label: 'uv',
+                    label: 'Items transferred',
                     shape: 'diamond',
                     showMark: ({ index }) => index % 2 === 0,
                 },

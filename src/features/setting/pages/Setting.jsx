@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Settings as SettingsIcon,
   Store,
@@ -10,45 +10,64 @@ import {
   History,
   Puzzle,
   Info,
-  Barcode,
-  Volume2,
-  Printer,
-  Trash2,
-  Sun,
-  Moon,
-  Monitor,
-  Database,
-  Clock,
-  ShieldCheck,
-  Download,
-  RotateCcw,
-  ChevronDown,
-  CalendarDays,
 } from "lucide-react";
 import GeneralSettings from "../components/GeneralSettings";
 import ApplicationSettings from "../components/ApplicationSettings";
 import ThemeSettings from "../components/ThemeSettings";
 import BackupData from "../components/BackupData";
 import SystemInformation from "../components/SystemInformation";
-import { useProductLayout } from "../../../context/ProductLayoutContext";
+import { useAppearance } from "../../../context/AppearanceContext";
+import { useTranslation } from "../../../utils/i18n";
+
+const APPLICATION_SETTINGS_KEY = "pos-application-settings";
+const DEFAULT_APPLICATION_SETTINGS = {
+  barcode: true,
+  lowStock: true,
+  saleSound: true,
+  autoPrint: false,
+  confirmDelete: true,
+};
+
+function readApplicationSettings() {
+  const saved = window.localStorage.getItem(APPLICATION_SETTINGS_KEY);
+  if (!saved) return DEFAULT_APPLICATION_SETTINGS;
+
+  try {
+    const parsed = JSON.parse(saved);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return DEFAULT_APPLICATION_SETTINGS;
+    }
+
+    return Object.fromEntries(
+      Object.entries(DEFAULT_APPLICATION_SETTINGS).map(([key, fallback]) => [
+        key,
+        typeof parsed[key] === "boolean" ? parsed[key] : fallback,
+      ]),
+    );
+  } catch (error) {
+    if (error instanceof SyntaxError) return DEFAULT_APPLICATION_SETTINGS;
+    throw error;
+  }
+}
 
 function Setting() {
+  const t = useTranslation();
   const [activeMenu, setActiveMenu] = useState("General");
-  const { dragEnabled, setDragEnabled } = useProductLayout();
+  const [settings, setSettings] = useState(readApplicationSettings);
+  const {
+    theme,
+    setTheme,
+    primaryColor,
+    setPrimaryColor,
+    sidebarStyle,
+    setSidebarStyle,
+    compactMode,
+    setCompactMode,
+  } = useAppearance();
 
-
-  const [settings, setSettings] = useState({
-    barcode: true,
-    lowStock: true,
-    saleSound: true,
-    autoPrint: false,
-    confirmDelete: true,
-    compactMode: false,
-  });
-
-  const [theme, setTheme] = useState("Light");
-  const [sidebarStyle, setSidebarStyle] = useState("Light");
-  const [primaryColor, setPrimaryColor] = useState("purple");
+  useEffect(() => {
+    window.localStorage.setItem(APPLICATION_SETTINGS_KEY, JSON.stringify(settings));
+  }, [settings]);
 
   const menus = [
     {
@@ -160,11 +179,11 @@ function Setting() {
 
                 <div>
                   <p className="text-sm font-semibold">
-                    {menu.name}
+                    {t(menu.name)}
                   </p>
 
                   <p className="text-[11px] text-gray-400">
-                    {menu.description}
+                    {t(menu.description)}
                   </p>
                 </div>
               </button>
@@ -190,8 +209,8 @@ function Setting() {
               setPrimaryColor={setPrimaryColor}
               sidebarStyle={sidebarStyle}
               setSidebarStyle={setSidebarStyle}
-              settings={settings}
-              toggleSetting={toggleSetting}
+              compactMode={compactMode}
+              setCompactMode={setCompactMode}
               Toggle={Toggle}
             />
 
@@ -201,25 +220,6 @@ function Setting() {
       </div>
 
      <SystemInformation/>
-          <h1>------------------------------</h1>
-           <button
-            onClick={() => setDragEnabled(!dragEnabled)}
-            className={`
-              relative cursor-pointer w-14 h-7 rounded-full transition
-              ${dragEnabled ? "bg-blue-600" : "bg-gray-300"}
-            `}
-          >
-
-            <span
-              className={`
-                absolute top-1 left-1
-                w-5 h-5 bg-white rounded-full
-                transition-transform
-                ${dragEnabled ? "translate-x-7" : ""}
-              `}
-            />
-
-          </button>
     </div>
   );
 }

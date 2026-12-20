@@ -8,6 +8,7 @@ import {
 
 import { useCustomer } from '../../../context/CustomerContext';
 import { getCustomerImageUrl } from '../utils/customerImage';
+import { useTranslation } from '../../../utils/i18n';
 
 const DEFAULT_VISIBLE_COLUMNS = {
   email: true,
@@ -83,7 +84,9 @@ function CustomerTable({
   startIndex = 0,
   canEdit = true,
   canDelete = true,
+  onView: onViewCustomer,
 }) {
+  const t = useTranslation();
   const {
     openView,
     openEdit,
@@ -108,7 +111,7 @@ function CustomerTable({
           className="block max-w-[200px] truncate text-gray-500"
           title={customer?.email || ''}
         >
-          {customer?.email || 'N/A'}
+          {customer?.email ||           t('N/A')}
         </span>
       ),
     },
@@ -117,7 +120,7 @@ function CustomerTable({
       label: 'Phone',
       render: (customer) => (
         <span className="whitespace-nowrap text-gray-600">
-          {customer?.phone || 'N/A'}
+          {customer?.phone || t('N/A')}
         </span>
       ),
     },
@@ -129,7 +132,7 @@ function CustomerTable({
           className="block max-w-[200px] truncate text-gray-600"
           title={customer?.address || ''}
         >
-          {customer?.address || 'N/A'}
+          {customer?.address || t('N/A')}
         </span>
       ),
     },
@@ -138,7 +141,7 @@ function CustomerTable({
       label: 'Group',
       render: (customer) => (
         <span className="inline-flex whitespace-nowrap rounded-md bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-100">
-          {customer?.group || 'Standard'}
+          {customer?.group || t('Standard')}
         </span>
       ),
     },
@@ -147,7 +150,7 @@ function CustomerTable({
       label: 'Total sales',
       render: (customer) => (
         <span className="whitespace-nowrap font-semibold tabular-nums text-gray-700">
-          {formatMoney(customer?.totalSales)}
+          {formatMoney(customer?.total_sales ?? customer?.totalSales)}
         </span>
       ),
     },
@@ -173,7 +176,7 @@ function CustomerTable({
               }`}
             />
 
-            {customer?.status || 'Active'}
+            {t(customer?.status || 'Active')}
           </span>
         );
       },
@@ -195,11 +198,11 @@ function CustomerTable({
           <thead className="sticky top-0 z-10">
             <tr className="border-b border-gray-200 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500">
               <th className="w-16 whitespace-nowrap px-5 py-4">
-                No.
+                {t("No.")}
               </th>
 
               <th className="min-w-[180px] whitespace-nowrap px-5 py-4">
-                Customer name
+                {t("Customer name")}
               </th>
 
               {visibleOptionalColumns.map((column) => (
@@ -207,12 +210,12 @@ function CustomerTable({
                   key={column.key}
                   className="whitespace-nowrap px-5 py-4"
                 >
-                  {column.label}
+                  {t(column.label)}
                 </th>
               ))}
 
               <th className="w-[150px] whitespace-nowrap px-5 py-4 text-right">
-                Actions
+                {t("Actions")}
               </th>
             </tr>
           </thead>
@@ -222,7 +225,7 @@ function CustomerTable({
             {isError ? (
               <tr>
                 <td colSpan={columnCount} className="px-5 py-16 text-center text-sm text-red-600">
-                  Customer data could not be loaded.
+                  {t("Customer data could not be loaded.")}
                 </td>
               </tr>
             ) : isLoading ? (
@@ -245,11 +248,11 @@ function CustomerTable({
                     </div>
 
                     <p className="font-semibold text-gray-800">
-                      No customers found
+                      {t("No customers found")}
                     </p>
 
                     <p className="mt-1 text-sm text-gray-500">
-                      Add a customer or adjust your search filters.
+                      {t("Add a customer or adjust your search filters.")}
                     </p>
                   </div>
                 </td>
@@ -270,7 +273,7 @@ function CustomerTable({
                         <img
                           src={getCustomerImageUrl(customer.image)}
                           alt=""
-                          className="h-9 w-9 shrink-0 rounded-full border border-gray-200 object-cover"
+                          className="relative z-0 h-9 w-9 shrink-0 rounded-full border border-gray-200 object-cover transition-transform duration-200 hover:z-50 hover:scale-[2.5] hover:shadow-lg hover:cursor-zoom-in"
                           onError={(event) => { event.currentTarget.src = '/Images/people.png'; }}
                         />
                       ) : (
@@ -299,15 +302,21 @@ function CustomerTable({
                   <td className="px-5 py-4">
                     <div className="flex items-center justify-end gap-2">
                       <ActionButton
-                        label="View customer"
-                        onClick={() => openView(customer)}
+                        label={t("View customer")}
+                        onClick={() => {
+                          if (onViewCustomer) {
+                            onViewCustomer(customer);
+                          } else {
+                            openView(customer);
+                          }
+                        }}
                         icon={Eye}
                         iconClass="text-blue-600"
                       />
 
                       {canEdit && (
                         <ActionButton
-                          label="Edit customer"
+                          label={t("Edit customer")}
                           onClick={() => openEdit(customer)}
                           icon={SquarePen}
                           iconClass="text-amber-600"
@@ -315,7 +324,7 @@ function CustomerTable({
                       )}
                       {canDelete && (
                         <ActionButton
-                          label="Delete customer"
+                          label={t("Delete customer")}
                           onClick={() => openDelete(customer)}
                           icon={Trash2}
                           iconClass="text-red-600"

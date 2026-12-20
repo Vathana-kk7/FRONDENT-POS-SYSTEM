@@ -1,16 +1,16 @@
 import { Printer, X } from "lucide-react";
 import { formatCurrency } from "../utils/posFormat";
+import { formatAppDateTime } from "../../../utils/formatSettings";
+import { useGeneralSettings } from "../../../context/GeneralSettingsContext";
+import { useTranslation } from "../../../utils/i18n";
 
 function formatSaleDate(date) {
-  if (!date) return "—";
-  const parsed = new Date(date);
-  return Number.isNaN(parsed.getTime()) ? "—" : new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(parsed);
+  return formatAppDateTime(date);
 }
 
 export default function SaleReceiptModal({ sale, onClose }) {
+  const { storeName } = useGeneralSettings();
+  const t = useTranslation();
   if (!sale) return null;
   const items = sale.items ?? [];
 
@@ -36,15 +36,15 @@ export default function SaleReceiptModal({ sale, onClose }) {
 
         <header className="border-b border-dashed border-gray-300 pb-4 text-center">
           <img src="/tusawat.jpg" alt="Tusawat logo" className="mx-auto mb-2 h-14 w-14 object-contain" />
-          <h1 className="text-lg font-bold text-gray-900">Tusawat Computer</h1>
-          <p className="mt-1 text-xs text-gray-500">Sales receipt</p>
+          <h1 className="text-lg font-bold text-gray-900">{storeName}</h1>
+          <p className="mt-1 text-xs text-gray-500">{t("Sales receipt")}</p>
         </header>
 
         <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-b border-dashed border-gray-300 py-4 text-xs">
-          <dt className="text-gray-500">Invoice</dt><dd className="text-right font-semibold">{sale.invoice_no || "—"}</dd>
-          <dt className="text-gray-500">Date</dt><dd className="text-right">{formatSaleDate(sale.sale_date)}</dd>
-          <dt className="text-gray-500">Cashier</dt><dd className="text-right">{sale.cashier?.name || "—"}</dd>
-          <dt className="text-gray-500">Customer</dt>
+          <dt className="text-gray-500">{t("Invoice")}</dt><dd className="text-right font-semibold">{sale.invoice_no || "—"}</dd>
+          <dt className="text-gray-500">{t("Date")}</dt><dd className="text-right">{formatSaleDate(sale.sale_date)}</dd>
+          <dt className="text-gray-500">{t("Cashier")}</dt><dd className="text-right">{sale.cashier?.name || "—"}</dd>
+          <dt className="text-gray-500">{t("Customer")}</dt>
           <dd className="text-right">
             <p>{sale.customer?.name || "Walk-in"}</p>
             {sale.customer?.phone && (
@@ -58,7 +58,7 @@ export default function SaleReceiptModal({ sale, onClose }) {
 
         <div className="border-b border-dashed border-gray-300 py-3">
           <div className="mb-2 grid grid-cols-[1fr_auto] text-xs font-semibold text-gray-600">
-            <span>Item</span><span className="text-right">Amount</span>
+            <span>{t("Item")}</span><span className="text-right">{t("Amount")}</span>
           </div>
           <div className="space-y-3">
             {items.map((item) => (

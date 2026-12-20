@@ -8,6 +8,7 @@ import { showToast } from "../../../../utils/toast";
 import AddDepositModal from "../components/AddDepositModal";
 import EditOrderSpecsModal from "../components/EditOrderSpecsModal";
 import SaleReceiptModal from "../../components/SaleReceiptModal";
+import { useTranslation } from "../../../../utils/i18n";
 
 function unwrapOrder(value) {
   let result = value;
@@ -82,6 +83,7 @@ function formatPickupDate(value) {
 }
 
 export default function PendingOrders() {
+  const t = useTranslation();
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
   const [depositOrder, setDepositOrder] = useState(null);
@@ -172,36 +174,36 @@ export default function PendingOrders() {
   return (
     <section className="space-y-5">
       <div>
-        <h1 className="text-xl font-semibold text-gray-900">Pending Orders</h1>
-        <p className="mt-1 text-sm text-gray-500">Orders on hold that have not yet been converted to sales.</p>
+        <h1 className="text-xl font-semibold text-gray-900">{t("Pending Orders")}</h1>
+        <p className="mt-1 text-sm text-gray-500">{t("Orders on hold that have not yet been converted to sales.")}</p>
       </div>
 
       <div className="relative max-w-lg">
         <Search size={18} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-        <input type="search" value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="Search customer, phone, product, or specs" className="h-11 w-full rounded-lg border border-gray-300 bg-white pl-10 pr-3 text-sm outline-none focus:border-blue-500" />
+        <input type="search" value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder={t("Search customer, phone, address, product, or specs")} className="h-11 w-full rounded-lg border border-gray-300 bg-white pl-10 pr-3 text-sm outline-none focus:border-blue-500" />
       </div>
 
       {actionError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{actionError}</p>}
       {isError ? (
         <div role="alert" className="rounded-xl border border-red-100 bg-white p-8 text-center text-sm text-red-700">
-          <p>{error?.response?.data?.message || "Pending orders could not be loaded."}</p>
-          <button type="button" onClick={() => refetch()} className="mt-3 font-semibold underline">Try again</button>
+          <p>{error?.response?.data?.message || t("Pending orders could not be loaded.")}</p>
+          <button type="button" onClick={() => refetch()} className="mt-3 font-semibold underline">{t("Try again")}</button>
         </div>
       ) : (
         <div aria-busy={isLoading} className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
-          {isLoading && <p role="status" className="sr-only">Loading pending orders...</p>}
-          <table className="w-full min-w-[1100px] text-left text-sm">
+          {isLoading && <p role="status" className="sr-only">{t("Loading pending orders...")}</p>}
+          <table className="pending-orders-table w-full min-w-[1100px] text-left text-sm">
             <thead className="bg-gray-50 text-xs uppercase text-gray-500">
               <tr>
-                <th scope="col" className="px-4 py-3">Customer</th>
-                <th scope="col" className="px-4 py-3">Phone</th>
-                <th scope="col" className="px-4 py-3">Address</th>
-                <th scope="col" className="px-4 py-3">Product</th>
-                <th scope="col" className="px-4 py-3">Specs</th>
-                <th scope="col" className="px-4 py-3">Deposit</th>
-                <th scope="col" className="px-4 py-3">Pickup date</th>
-                <th scope="col" className="px-4 py-3">Status</th>
-                <th scope="col" className="px-4 py-3">Actions</th>
+                <th scope="col" className="px-4 py-3">{t("Customer")}</th>
+                <th scope="col" className="px-4 py-3">{t("Phone")}</th>
+                <th scope="col" className="px-4 py-3">{t("Address")}</th>
+                <th scope="col" className="px-4 py-3">{t("Product")}</th>
+                <th scope="col" className="px-4 py-3">{t("Specs")}</th>
+                <th scope="col" className="px-4 py-3">{t("Deposit")}</th>
+                <th scope="col" className="px-4 py-3">{t("Pickup Date")}</th>
+                <th scope="col" className="px-4 py-3">{t("Status")}</th>
+                <th scope="col" className="px-4 py-3">{t("Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -235,7 +237,7 @@ export default function PendingOrders() {
                 </>
               ) : orders.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-10 text-center text-sm text-gray-500">No pending orders found.</td>
+                  <td colSpan={9} className="px-4 py-10 text-center text-sm text-gray-500">{t("No pending orders found.")}</td>
                 </tr>
               ) : orders.map((rawOrder) => {
                 const order = unwrapOrder(rawOrder);
@@ -249,7 +251,7 @@ export default function PendingOrders() {
                   return `${name} × ${item.quantity ?? 1}`;
                 }).join(", ");
                 return (
-                  <tr key={order.id} className={overdue ? "bg-red-50/70" : "hover:bg-gray-50"}>
+                  <tr key={order.id} className={overdue ? "pending-order-overdue bg-red-50/70" : "hover:bg-gray-50"}>
                     <td className="px-4 py-3 font-medium text-gray-900">{customer.name ?? order.customer_name ?? "—"}</td>
                     <td className="px-4 py-3 text-gray-600">{customer.phone ?? order.customer_phone ?? "—"}</td>
                     <td className="max-w-[200px] px-4 py-3 text-gray-600">
@@ -277,15 +279,15 @@ export default function PendingOrders() {
                           disabled={isBusy}
                           className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                         >
-                          <Printer size={13} /> Print Receipt
+                          <Printer size={13} /> {t("Print Receipt")}
                         </button>
-                        <button type="button" onClick={() => { setSpecsOrder(order); setActionError(""); }} disabled={isBusy} className="rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">Edit specs</button>
+                        <button type="button" onClick={() => { setSpecsOrder(order); setActionError(""); }} disabled={isBusy} className="rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">{t("Edit specs")}</button>
                         <button type="button" onClick={() => collectPayment(order)} disabled={isBusy} className="rounded-md bg-blue-800 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-blue-900 disabled:opacity-50">
-                          {isConverting ? "Processing..." : "Collect Payment"}
+                          {isConverting ? t("Processing...") : t("Collect Payment")}
                         </button>
-                        <button type="button" onClick={() => { setDepositOrder(order); setActionError(""); }} disabled={isBusy} className="rounded-md border border-blue-200 px-2.5 py-1.5 text-xs font-medium text-blue-800 hover:bg-blue-50 disabled:opacity-50">Add Deposit</button>
+                        <button type="button" onClick={() => { setDepositOrder(order); setActionError(""); }} disabled={isBusy} className="rounded-md border border-blue-200 px-2.5 py-1.5 text-xs font-medium text-blue-800 hover:bg-blue-50 disabled:opacity-50">{t("Add Deposit")}</button>
                         <button type="button" onClick={() => cancelPendingOrder(order)} disabled={isBusy} className="rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">
-                          {isCancelling && cancelTarget?.id === order.id ? "Cancelling..." : "Cancel"}
+                          {isCancelling && cancelTarget?.id === order.id ? t("Cancelling...") : t("Cancel")}
                         </button>
                       </div>
                     </td>
@@ -325,8 +327,8 @@ export default function PendingOrders() {
       <DeleteModal
         item={cancelTarget ? { name: `Pending order #${cancelTarget.id}` } : null}
         isDeleting={isCancelling}
-        title="Cancel Pending Order"
-        message={`Are you sure you want to cancel the pending order for ${cancelTarget?.customer_name}? This action cannot be undone.`}
+        title={t("Cancel Pending Order")}
+        message={t("Are you sure you want to cancel the pending order for {{name}}? This action cannot be undone.").replace("{{name}}", cancelTarget?.customer_name ?? "")}
         onClose={closeCancelModal}
         onConfirm={confirmCancelOrder}
       />

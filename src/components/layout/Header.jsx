@@ -6,9 +6,13 @@ import useAuth from "../../features/auth/hooks/useAuth";
 import NotificationService from "../../features/notifications/services/notificationService";
 import { hasPermission } from "../../utils/permissions";
 import { showToast } from "../../utils/toast";
+import { useGeneralSettings } from "../../context/GeneralSettingsContext";
+import { useTranslation } from "../../utils/i18n";
 
 export default function Header() {
   const { user, logout } = useAuth();
+  const { storeName } = useGeneralSettings();
+  const t = useTranslation();
   const navigate = useNavigate();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -100,7 +104,7 @@ export default function Header() {
             />
         </div>
         <span className="font-bold text-lg text-gray-800">
-          {user?.companyName || "Top Most Systems Ltd"}
+          {storeName || user?.companyName || "Top Most Systems Ltd"}
         </span>
       </div>
 
@@ -112,7 +116,7 @@ export default function Header() {
         />
         <input
           type="text"
-          placeholder="Search..."
+          placeholder={t("Search...")}
           className="w-full pl-10 pr-4 py-2.5 bg-gray-100 rounded-lg text-sm border border-blue-100
                      focus:outline-none focus:ring-2 focus:ring-blue-900"
         />
@@ -123,7 +127,7 @@ export default function Header() {
         <button
           type="button"
           onClick={() => navigate("/inbox")}
-          aria-label={`Open inbox${messageUnread ? `, ${messageUnread} unread messages` : ""}`}
+          aria-label={`${t("Open inbox")}${messageUnread ? `, ${messageUnread} unread messages` : ""}`}
           className="relative rounded-md p-1 hover:bg-gray-100"
         >
           <Mail className="text-gray-400" size={25} />
@@ -138,7 +142,7 @@ export default function Header() {
           <button
             type="button"
             onClick={() => setShowNotifications((shown) => !shown)}
-            aria-label={`Notifications${notificationUnread ? `, ${notificationUnread} unread` : ""}`}
+            aria-label={`${t("Notifications")}${notificationUnread ? `, ${notificationUnread} unread` : ""}`}
             aria-expanded={showNotifications}
             className="relative rounded-md p-1 hover:bg-gray-100"
           >
@@ -153,14 +157,14 @@ export default function Header() {
           {showNotifications && (
             <div className="absolute right-0 top-11 z-50 w-80 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
               <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-                <h2 className="text-sm font-semibold text-gray-900">Notifications</h2>
+                <h2 className="text-sm font-semibold text-gray-900">{t("Notifications")}</h2>
                 {notificationUnread > 0 && (
                   <button
                     type="button"
                     onClick={handleMarkAllNotificationsRead}
                     className="text-xs font-medium text-indigo-700 hover:underline"
                   >
-                    Mark all read
+                    {t("Mark all read")}
                   </button>
                 )}
               </div>
@@ -171,7 +175,7 @@ export default function Header() {
               )}
               {notifications.length === 0 ? (
                 <p className="px-4 py-6 text-center text-sm text-gray-500">
-                  No notifications yet.
+                {t("No notifications yet.")}
                 </p>
               ) : (
                 <ul className="max-h-96 divide-y divide-gray-100 overflow-y-auto">
@@ -272,7 +276,7 @@ export default function Header() {
                 className="flex w-full items-center gap-3 px-5 py-3 text-left text-[#1d1d1f] transition hover:bg-white/40"
               >
                 <User size={17} />
-                Profile
+                {t("Profile")}
               </button>
 
               {canOpenSettings && (
@@ -286,7 +290,7 @@ export default function Header() {
                   className="flex w-full items-center gap-3 px-5 py-3 text-left text-[#1d1d1f] transition hover:bg-white/40"
                 >
                   <Settings size={17} />
-                  Settings
+                  {t("Settings")}
                 </button>
               )}
 
@@ -300,7 +304,7 @@ export default function Header() {
                 className="flex w-full items-center gap-3 px-5 py-3 text-left text-[#ff3b30] transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <LogOut size={17} />
-                {isLoggingOut ? "Logging out..." : "Logout"}
+                {isLoggingOut ? t("Logging out...") : t("Logout")}
               </button>
             </div>
           )}

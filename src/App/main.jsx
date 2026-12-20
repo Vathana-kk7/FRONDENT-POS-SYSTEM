@@ -1,8 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "../index.css";
+import "../Style/appearance.css";
 import App from "./App";
 import { AuthProvider } from "../context/AuthContext";
+import { AppearanceProvider } from "../context/AppearanceContext";
+import { GeneralSettingsProvider } from "../context/GeneralSettingsContext";
 import { ProductLayoutProvider } from "../context/ProductLayoutContext";
 import { ProductProvider } from "../context/ProductContext";
 import { CategoryProvider } from "../context/CategoryContext";
@@ -33,6 +36,8 @@ const queryClient = new QueryClient();
 createRoot(document.getElementById("root")).render(
   <StrictMode>
    <AuthProvider>
+    <GeneralSettingsProvider>
+     <AppearanceProvider>
     <ProductLayoutProvider>
       <CategoryLayoutProvider>
         <CustomerProvider>
@@ -81,6 +86,8 @@ createRoot(document.getElementById("root")).render(
         </CustomerProvider>
       </CategoryLayoutProvider>
      </ProductLayoutProvider>
+     </AppearanceProvider>
+    </GeneralSettingsProvider>
    </AuthProvider>
   </StrictMode>
 );

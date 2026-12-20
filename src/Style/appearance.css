@@ -1,6 +1,7 @@
 :root {
   --app-primary: #9333ea;
   --app-primary-soft: #faf5ff;
+  --app-chart-text: #111827;
 }
 
 :root[data-primary-color="blue"] {
@@ -51,9 +52,18 @@
   color: #f3f4f6;
 }
 
+:root[data-theme="dark"] {
+  --app-chart-text: #f3f4f6;
+}
+
 :root[data-theme="dark"] .bg-white,
 :root[data-theme="dark"] .bg-gray-100 {
   background-color: #1f2937 !important;
+}
+
+:root[data-theme="dark"] .text-black,
+:root[data-theme="dark"] .text-indigo-950 {
+  color: #f3f4f6 !important;
 }
 
 :root[data-theme="dark"] .text-gray-900,
@@ -79,6 +89,47 @@
 :root[data-theme="dark"] textarea {
   background-color: #1f2937;
   color: #f3f4f6;
+}
+
+:root[data-theme="dark"] .theme-sidebar .bg-white {
+  background-color: #374151 !important;
+  color: #f9fafb !important;
+}
+
+:root[data-theme="dark"] .MuiChartsAxis-tickLabel,
+:root[data-theme="dark"] .MuiChartsAxis-label,
+:root[data-theme="dark"] .MuiChartsLegend-label {
+  fill: var(--app-chart-text) !important;
+}
+
+:root[data-theme="dark"] .MuiChartsAxis-line,
+:root[data-theme="dark"] .MuiChartsAxis-tick,
+:root[data-theme="dark"] .MuiChartsAxis-grid {
+  stroke: #4b5563 !important;
+}
+
+:root[data-theme="dark"] .pending-orders-table .pending-order-overdue {
+  background-color: #3b252b !important;
+}
+
+:root[data-theme="dark"] .pending-orders-table .pending-order-overdue .text-red-700 {
+  color: #fca5a5 !important;
+}
+
+:root[data-theme="dark"] .pending-orders-table .text-blue-800 {
+  color: #93c5fd !important;
+}
+
+:root[data-theme="dark"] .category-table-row {
+  background-color: #253244 !important;
+}
+
+:root[data-theme="dark"] .category-table-row:hover {
+  background-color: #303d4e !important;
+}
+
+:root[data-theme="dark"] .dark-table-row:hover {
+  background-color: #303d4e !important;
 }
 
 .theme-sidebar[data-sidebar-style="light"] {

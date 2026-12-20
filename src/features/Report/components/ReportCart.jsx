@@ -3,7 +3,7 @@ function ReportCart({ card }) {
   const Icon = card.icon;
 
   return (
-    <div className="bg-white hover:scale-x-104 transition-all w-[380px] rounded-2xl border border-gray-200 shadow-lg p-6 flex items-center gap-5">
+    <div className="bg-white hover:scale-[1.02] transition-all w-full rounded-2xl border border-gray-200 shadow-lg p-6 flex items-center gap-5">
       <div className={`w-14 h-14 rounded-full flex items-center justify-center ${card.color}`}>
         <Icon color="white" size={28} />
       </div>

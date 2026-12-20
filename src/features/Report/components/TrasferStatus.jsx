@@ -1,10 +1,24 @@
 import React from 'react';
-import useDashboard from '../hook/useDashboard';
 import PieChartWithCenterLabel from './PieChart';
 
-function TrasferStatus() {
-  const { data } = useDashboard();
-
+function TrasferStatus({ stats = {}, transfers = [] }) {
+  const counts = {
+    Pending: transfers.filter((item) => item.status === "Pending").length,
+    "In Transit": transfers.filter((item) => item.status === "In Transit").length,
+    Completed: transfers.filter((item) => item.status === "Completed").length,
+    Cancelled: transfers.filter((item) => item.status === "Cancelled").length,
+  };
+  const colors = {
+    Pending: '#FF9800',
+    "In Transit": '#1769D5',
+    Completed: '#12A879',
+    Cancelled: '#3520B8',
+  };
+  const data = Object.entries(counts).map(([label, value]) => ({
+    label,
+    value,
+    color: colors[label],
+  })).filter((item) => item.value > 0);
   const total = data.reduce((sum, item) => sum + item.value, 0);
 
   return (

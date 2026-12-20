@@ -32,9 +32,11 @@ import useDeleteCategory from "../hook/useDeleteCategory";
 import useCategoryState from "../hook/useCategoryState";
 import ImportCategory from "../components/ImportCategory";
 import ExportCategory from "../components/ExportCategory";
+import { useTranslation } from "../../../utils/i18n";
 
 
 function Category() {
+  const t = useTranslation();
 
   // ==============================
   // Category Layout
@@ -195,7 +197,7 @@ function Category() {
       <div className="flex justify-between">
 
         <h1 className="text-xl font-medium">
-          Categories
+          {t("Categories")}
         </h1>
 
 
@@ -223,7 +225,7 @@ function Category() {
           >
             <Plus size={20} />
             <span className="ms-2">
-              Add Category
+              {t("Add Category")}
             </span>
           </button>
           {/* Import */}
@@ -293,7 +295,7 @@ function Category() {
             query={query}
         />
         <div className="flex justify-between border border-gray-200 bg-gray-100 p-3 ">
-          <h1 className="font-simbold text-gray-600">Showing {from} to {to} of {total} cateogries</h1>
+          <h1 className="font-simbold text-gray-600">{t("Showing")} {from} {t("to")} {to} {t("of")} {total} {t("Categories")}</h1>
           <CategoryPagination
             currentPage={currentPage}
             lastPage={lastPage}
@@ -336,8 +338,8 @@ function Category() {
       {isDeleteOpen && (
         <DeleteModal
           item={selectedCategory}
-          title="Delete Category?"
-          message="Are you sure you want to delete this category?"
+          title={t("Delete Category?")}
+          message={t("Are you sure you want to delete this category?")}
           isPending={isDeleting}
           onClose={closeDelete}
           onConfirm={handleConfirmDelete}

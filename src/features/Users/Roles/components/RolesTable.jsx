@@ -16,7 +16,7 @@ export default function RolesTable({ roles, isLoading, onView, onEdit, onDelete,
           {!isLoading && roles.length === 0 && <tr><td colSpan="8" className="px-4 py-12 text-center text-gray-500">No roles match these filters.</td></tr>}
           {!isLoading && roles.map((role, index) => {
             const assigned = role.users ?? [];
-            return <tr key={role.id} className="hover:bg-gray-50">
+            return <tr key={role.id} className="dark-table-row hover:bg-gray-50">
               <td className="px-4 py-3"><input type="checkbox" aria-label={`Select ${role.name}`} /></td>
               <td className="px-4 py-3"><div className="flex min-w-[170px] items-center gap-3"><div className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold text-white ${colors[index % colors.length]}`}>{initials(role.name)}</div><span className="font-medium text-gray-900">{role.name}</span></div></td>
               <td className="px-4 py-3 text-gray-700">{role.department || "—"}</td>

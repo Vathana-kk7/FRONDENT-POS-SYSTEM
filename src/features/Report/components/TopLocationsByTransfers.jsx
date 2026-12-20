@@ -1,15 +1,16 @@
 import { BarChart } from '@mui/x-charts/BarChart';
 
-const dataset = [
-  { location: 'Main Warehouse', transfers: 7 },
-  { location: 'Lagos Warehouse', transfers: 5 },
-  { location: 'Abuja Warehouse', transfers: 4 },
-  { location: 'Port Harcourt Store', transfers: 2 },
-  { location: 'Ibadan Store', transfers: 2 },
-  { location: 'Kano Warehouse', transfers: 1 },
-];
-
-export default function TopLocationsByTransfers() {
+export default function TopLocationsByTransfers({ transfers = [] }) {
+  const totals = new Map();
+  transfers.forEach((transfer) => {
+    [transfer.source_warehouse?.name, transfer.destination_warehouse?.name].forEach((name) => {
+      if (name) totals.set(name, (totals.get(name) ?? 0) + 1);
+    });
+  });
+  const dataset = Array.from(totals, ([location, transferCount]) => ({
+    location,
+    transfers: transferCount,
+  })).sort((a, b) => b.transfers - a.transfers).slice(0, 6);
   return (
     <div className="w-full rounded-lg border border-gray-200 bg-white p-5 shadow-lg">
       

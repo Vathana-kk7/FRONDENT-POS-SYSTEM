@@ -1,7 +1,9 @@
 import { Barcode, Bell, Printer, Trash2, Volume2 } from "lucide-react";
 import React from "react";
+import { useTranslation } from "../../../utils/i18n";
 
 function ApplicationSettings({ settings, toggleSetting, Toggle }) {
+  const t = useTranslation();
   const SettingRow = ({
     icon: Icon,
     title,
@@ -18,11 +20,11 @@ function ApplicationSettings({ settings, toggleSetting, Toggle }) {
 
           <div>
             <h3 className="text-sm font-semibold text-gray-800">
-              {title}
+              {t(title)}
             </h3>
 
             <p className="text-xs text-gray-400">
-              {description}
+              {t(description)}
             </p>
           </div>
         </div>
@@ -39,7 +41,7 @@ function ApplicationSettings({ settings, toggleSetting, Toggle }) {
     <div>
       <div className="rounded-lg border border-gray-200 bg-white p-5">
         <h2 className="mb-4 text-base font-bold text-gray-900">
-          Application Settings
+          {t("Application Settings")}
         </h2>
 
         <SettingRow

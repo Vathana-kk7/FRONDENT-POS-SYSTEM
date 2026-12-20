@@ -12,6 +12,7 @@ import { useCustomer } from '../../../context/CustomerContext';
 import DeleteModal from '../../../components/common/Delete';
 import ModelCustomer from '../components/ModelCustomer';
 import EditeCustomer from '../components/EditeCustomer';
+import ViewCustomer from '../components/ViewCustomer';
 import useGetAllCustomer from '../hook/useGetAllCustomer';
 import useGetCustomerStats from '../hook/useGetCustomerStats';
 import useCustomerImport from '../hook/useCustomerImport';
@@ -22,12 +23,15 @@ import { showToast } from '../../../utils/toast';
 import CustomerService from '../service/CustomerService';
 import { hasPermission } from '../../../utils/permissions';
 import { useAuthContext } from '../../../context/AuthContext';
+import { useTranslation } from '../../../utils/i18n';
 
 function Customer() {
+    const t = useTranslation();
     const { user } = useAuthContext();
     const canCreateCustomer = hasPermission(user, 'customers.create');
     const canEditCustomer = hasPermission(user, 'customers.update');
     const canDeleteCustomer = hasPermission(user, 'customers.delete');
+    const [viewingCustomer, setViewingCustomer] = useState(null);
     const [page, setPage] = useState(1);
     const perPage = 10;
     const [filters, setFilters] = useState({
@@ -73,15 +77,12 @@ function Customer() {
     const {
         isAddOpen,
         isDeleteOpen,
-        isViewOpen,
         isEditOpen,
         selectedCategory,
         openAdd,
-        openView,
         openEdit,
         openDelete,
         closeAdd,
-        closeView,
         closeEdit,
         closeDelete,
       } = useCustomer();
@@ -212,7 +213,7 @@ const toggleColumn = (columnKey) => {
     <div className="px-5">
        <div className="flex justify-between">
         <h1 className="text-xl font-medium">
-          Customers
+          {t("Customers")}
         </h1>
       {/* Header */}
         <div className="flex gap-3">
@@ -237,7 +238,7 @@ const toggleColumn = (columnKey) => {
           >
             <Plus size={20} />
             <span className="ms-2">
-              Add Customer
+              {t("Add Customer")}
             </span>
           </button>}
           {/* Import */}
@@ -272,7 +273,7 @@ const toggleColumn = (columnKey) => {
               <Download size={20} />
 
               <span className="ms-2">
-                {isImporting ? 'Importing...' : 'Import'}
+                {isImporting ? t('Importing...') : t('Import')}
               </span>
 
             </button>
@@ -316,7 +317,7 @@ const toggleColumn = (columnKey) => {
                     className="text-green-600"
                   />
                   <span className="font-medium text-gray-700">
-                    Excel file
+                    {t('Excel file')}
                   </span>
                 </button>
                 <p className="px-3 pb-2 text-xs text-gray-500">
@@ -338,7 +339,7 @@ const toggleColumn = (columnKey) => {
             className="flex h-11 w-40 items-center justify-center rounded-xl border border-gray-200 bg-white text-black shadow-lg transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Download size={20} />
-            <span className="ms-2">{isExporting ? 'Exporting...' : 'Export'}</span>
+            <span className="ms-2">{isExporting ? t('Exporting...') : t('Export')}</span>
           </button>
           {isExportOpen && (
             <div className="absolute right-0 top-14 z-50 w-48 rounded-xl border border-gray-200 bg-white p-2 shadow-xl">
@@ -348,7 +349,7 @@ const toggleColumn = (columnKey) => {
                 className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left transition hover:bg-green-50"
               >
                 <FileSpreadsheet size={20} className="text-green-600" />
-                <span className="font-medium text-gray-700">Excel file</span>
+                <span className="font-medium text-gray-700">{t('Excel file')}</span>
               </button>
               <button
                 type="button"
@@ -356,7 +357,7 @@ const toggleColumn = (columnKey) => {
                 className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left transition hover:bg-red-50"
               >
                 <FileText size={20} className="text-red-500" />
-                <span className="font-medium text-gray-700">PDF file</span>
+                <span className="font-medium text-gray-700">{t('PDF file')}</span>
               </button>
               <p className="px-3 pb-2 text-xs text-gray-500">
                 Exports all customers matching the applied filters.
@@ -446,7 +447,7 @@ const toggleColumn = (columnKey) => {
             Customer={Customer}
             startIndex={from > 0 ? from - 1 : (page - 1) * perPage}
             visibleColumns={visibleColumns}
-            onView={openView}
+            onView={setViewingCustomer}
             onEdit={openEdit}
             onDelete={openDelete}
             canEdit={canEditCustomer}
@@ -454,7 +455,7 @@ const toggleColumn = (columnKey) => {
           />
         <div className="flex justify-between border border-gray-200 bg-gray-100 p-3 ">
           <h1 className="font-simbold text-gray-600">
-            Showing {from} to {to} of {total} customers
+            {t("Showing")} {from} {t("to")} {to} {t("of")} {total} {t("Customers")}
           </h1>
           <CustomerPagination
             currentPage={currentPage}
@@ -488,6 +489,12 @@ const toggleColumn = (columnKey) => {
 
       )}
 
+      {viewingCustomer && (
+        <ViewCustomer
+          customer={viewingCustomer}
+          onClose={() => setViewingCustomer(null)}
+        />
+      )}
 
       {/* ================================= */}
       {/* Delete Category */}
@@ -498,8 +505,8 @@ const toggleColumn = (columnKey) => {
         <DeleteModal
           isDeleting={isDeleting}
           item={selectedCategory}
-          title="Delete Customer?"
-          message="Are you sure you want to delete this customer? This action cannot be undone."
+          title={t("Delete Customer?")}
+          message={t("Are you sure you want to delete this customer? This action cannot be undone.")}
           onClose={closeDelete}
           onConfirm={() =>
             deleteCustomer(selectedCategory.id, {
