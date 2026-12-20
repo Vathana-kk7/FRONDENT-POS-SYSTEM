@@ -71,11 +71,11 @@ export const products = [
     stock: 0,
     status: "Out of Stock",
   },
-];
-export const ProductsCards = [
+];  
+export const ReportsCards = [
   {
     id: 1,
-    title: "Total Products",
+    title: "Total Transfers",
     value: 1200,
     growth: "8.5%",
     color: "bg-blue-600",
@@ -83,7 +83,7 @@ export const ProductsCards = [
   },
   {
     id: 2,
-    title: "Low Stock",
+    title: "Completed Transfers",
     value: 356,
     growth: "5.2%",
     color: "bg-green-600",
@@ -91,7 +91,7 @@ export const ProductsCards = [
   },
   {
     id: 3,
-    title: "Out of Stock",
+    title: "Particially Fulfilled",
     value: 90,
     growth: "12%",
     color: "bg-purple-600",
@@ -99,7 +99,7 @@ export const ProductsCards = [
   },
   {
     id: 4,
-    title: "Total Value",
+    title: "Cancelled Transfers",
     value: "$25,000",
     growth: "15%",
     color: "bg-orange-500",
@@ -107,7 +107,7 @@ export const ProductsCards = [
   },
   {
     id: 5,
-    title: "Total Value",
+    title: "Total Items Transferred",
     value: "$25,000",
     growth: "15%",
     color: "bg-orange-500",
@@ -115,7 +115,7 @@ export const ProductsCards = [
   },
   {
     id: 6,
-    title: "Total Value",
+    title: "Total Locations Involved",
     value: "$25,000",
     growth: "15%",
     color: "bg-blue-600",
@@ -123,7 +123,7 @@ export const ProductsCards = [
   },
   {
     id: 7,
-    title: "Total Value",
+    title: "Avg. Transfer Time",
     value: "$25,000",
     growth: "15%",
     color: "bg-green-600",
@@ -131,7 +131,7 @@ export const ProductsCards = [
   },
   {
     id: 8,
-    title: "Total Value",
+    title: "Transfer Value",
     value: "$25,000",
     growth: "15%",
     color: "bg-purple-600",

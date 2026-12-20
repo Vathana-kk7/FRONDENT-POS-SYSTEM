@@ -20,8 +20,14 @@ import useEditeCustomers from '../hook/useEditeCustomers';
 import useDeleteCustomer from '../hook/useDeleteCustomer';
 import { showToast } from '../../../utils/toast';
 import CustomerService from '../service/CustomerService';
+import { hasPermission } from '../../../utils/permissions';
+import { useAuthContext } from '../../../context/AuthContext';
 
 function Customer() {
+    const { user } = useAuthContext();
+    const canCreateCustomer = hasPermission(user, 'customers.create');
+    const canEditCustomer = hasPermission(user, 'customers.update');
+    const canDeleteCustomer = hasPermission(user, 'customers.delete');
     const [page, setPage] = useState(1);
     const perPage = 10;
     const [filters, setFilters] = useState({
@@ -90,6 +96,7 @@ function Customer() {
     isLoading,
     isFetching,
     isError,
+    error: customerError,
   }=useGetAllCustomer({
     page,
     perPage,
@@ -210,7 +217,7 @@ const toggleColumn = (columnKey) => {
       {/* Header */}
         <div className="flex gap-3">
           {/* Add Category */}
-          <button
+          {canCreateCustomer && <button
             type="button"
             onClick={openAdd}
             className="
@@ -232,8 +239,9 @@ const toggleColumn = (columnKey) => {
             <span className="ms-2">
               Add Customer
             </span>
-          </button>
+          </button>}
           {/* Import */}
+          {canCreateCustomer && (
           <div className="relative">
             <button
               type="button"
@@ -319,6 +327,7 @@ const toggleColumn = (columnKey) => {
             )}
 
           </div>
+          )}
         <div className="relative">
           <button
             type="button"
@@ -416,6 +425,13 @@ const toggleColumn = (columnKey) => {
             'Unable to load customer statistics.'}
         </p>
       )}
+      {isError && (
+        <p role="alert" className="mt-3 text-sm text-red-600">
+          {customerError?.response?.data?.message ||
+            customerError?.message ||
+            'Unable to load customers.'}
+        </p>
+      )}
       <div className="w-full h-full mt-5">
 
         <CustomerFilter
@@ -426,12 +442,15 @@ const toggleColumn = (columnKey) => {
 
         <CustomerTable
             isLoading={isLoading}
+            isError={isError}
             Customer={Customer}
             startIndex={from > 0 ? from - 1 : (page - 1) * perPage}
             visibleColumns={visibleColumns}
             onView={openView}
             onEdit={openEdit}
             onDelete={openDelete}
+            canEdit={canEditCustomer}
+            canDelete={canDeleteCustomer}
           />
         <div className="flex justify-between border border-gray-200 bg-gray-100 p-3 ">
           <h1 className="font-simbold text-gray-600">

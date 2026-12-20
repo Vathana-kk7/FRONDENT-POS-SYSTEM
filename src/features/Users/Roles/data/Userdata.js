@@ -1,4 +1,3 @@
-import { Lock, Pencil, ChevronLeft, ChevronRight } from "lucide-react";
 import { DollarSign, PackageSearch, ShoppingCart, Users } from "lucide-react";
 
 export const ProductsCards = [

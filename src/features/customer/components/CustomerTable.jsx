@@ -78,8 +78,11 @@ function CustomerSkeleton({ count = 6, columnCount = 9 }) {
 function CustomerTable({
   Customer = [],
   isLoading = false,
+  isError = false,
   visibleColumns = DEFAULT_VISIBLE_COLUMNS,
   startIndex = 0,
+  canEdit = true,
+  canDelete = true,
 }) {
   const {
     openView,
@@ -216,7 +219,13 @@ function CustomerTable({
 
           {/* Table body */}
           <tbody className="divide-y divide-gray-100">
-            {isLoading ? (
+            {isError ? (
+              <tr>
+                <td colSpan={columnCount} className="px-5 py-16 text-center text-sm text-red-600">
+                  Customer data could not be loaded.
+                </td>
+              </tr>
+            ) : isLoading ? (
               <CustomerSkeleton
                 count={6}
                 columnCount={columnCount}
@@ -296,19 +305,22 @@ function CustomerTable({
                         iconClass="text-blue-600"
                       />
 
-                      <ActionButton
-                        label="Edit customer"
-                        onClick={() => openEdit(customer)}
-                        icon={SquarePen}
-                        iconClass="text-amber-600"
-                      />
-
-                      <ActionButton
-                        label="Delete customer"
-                        onClick={() => openDelete(customer)}
-                        icon={Trash2}
-                        iconClass="text-red-600"
-                      />
+                      {canEdit && (
+                        <ActionButton
+                          label="Edit customer"
+                          onClick={() => openEdit(customer)}
+                          icon={SquarePen}
+                          iconClass="text-amber-600"
+                        />
+                      )}
+                      {canDelete && (
+                        <ActionButton
+                          label="Delete customer"
+                          onClick={() => openDelete(customer)}
+                          icon={Trash2}
+                          iconClass="text-red-600"
+                        />
+                      )}
                     </div>
                   </td>
                 </tr>

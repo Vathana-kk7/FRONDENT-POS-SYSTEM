@@ -1,14 +1,17 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import PublicRoute from "./PublicRoute";
 import PrivateRoute from "./PrivateRoute";
+import PermissionRoute from "./PermissionRoute";
 
 import AuthLayout from "../layouts/AuthLayout";
 import DashboardLayout from "../layouts/DashboardLayout";
 
 import LoginPage from "../features/auth/Login/page/Login";
-import RegisterPage from "../features/auth/Registers/page/Register";
+import ForgotPasswordPage from "../features/auth/pages/ForgotPassword";
+import ResetPasswordPage from "../features/auth/pages/ResetPassword";
 import DashboardPage from "../features/dashboard/pages/Dashboard";
 import GoogleCallback from "../features/auth/pages/GoogleCallback";
+import ProfilePage from "../features/auth/pages/Profile";
 import Product from "../features/product/pages/product";
 import Category from "../features/category/pages/category";
 import Setting from "../features/setting/pages/Setting";
@@ -31,6 +34,9 @@ import Report from "../features/Report/pages/Report";
 import AllUsers from "../features/Users/AllUsers/pages/AllUsers";
 import Roles from "../features/Users/Roles/pages/Roles";
 import Brand from "../features/brand/page/Brand";
+import Inbox from "../features/notifications/pages/Inbox";
+
+const protect = (path, page) => <PermissionRoute path={path}>{page}</PermissionRoute>;
 
 export const router = createBrowserRouter([
   // 1. Public Routes ប្រើប្រាស់ AuthLayout
@@ -43,7 +49,9 @@ export const router = createBrowserRouter([
     children: [
       { path: "/", element: <LoginPage /> },
       { path: "/login", element: <LoginPage /> },
-      { path: "/register", element: <RegisterPage /> },      
+      { path: "/register", element: <Navigate to="/login" replace /> },
+      { path: "/forgot-password", element: <ForgotPasswordPage /> },
+      { path: "/reset-password", element: <ResetPasswordPage /> },
       // Google callback
       { path: "/auth/callback", element: <GoogleCallback /> },
       { path: "/auth/:provider/callback", element: <GoogleCallback /> },
@@ -59,29 +67,31 @@ export const router = createBrowserRouter([
       </PrivateRoute>
     ),
     children: [
-      {path: "/dashboard", element: <DashboardPage /> },
-      {path : "/product", element: <Product/> },
-      {path : "/category", element : <Category /> },
-      {path : "/customer", element : <Customer/>},
-      {path : "/setting", element : <Setting/>},
-      {path : "/saleorder", element : <SaleOrder/>},
-      {path : "/invoice/:id", element : <InvoiceDetail/>},
-      {path : "/invoice", element : <Invoice/>},
-      {path : "/payment", element : <Payment/>},
-      {path : "/return", element : <Return/>},
-      {path : "/salepos", element : <SalePos/>},
-      {path : "/pending-orders", element : <PendingOrders/>},
-      {path : "/supplier", element : <Supplier/>},
-      {path : "/purchaseorder", element : <PurchaseOrder/>},
-      {path : "/purchasereturn", element : <PurchaseReturn/>},
-      {path : "/goodreceived", element : <GoodReceived/>},
-      {path : "/transferhistory", element : <StockTransferHistory/>},
-      {path : "/stocktransfer", element : <StockTransfer/>},
-      {path : "/transferrequest", element : <StockTransferRequest/>},
-      {path : "/reports", element : <Report/>},
-      {path : "/alluser", element : <AllUsers/>},
-      {path : "/roles", element : <Roles/>},
-      {path : "/brand", element : <Brand/>},
+      { path: "/profile", element: <ProfilePage /> },
+      { path: "/inbox", element: <Inbox /> },
+      { path: "/dashboard", element: protect("/dashboard", <DashboardPage />) },
+      { path: "/product", element: protect("/product", <Product />) },
+      { path: "/category", element: protect("/category", <Category />) },
+      { path: "/customer", element: protect("/customer", <Customer />) },
+      { path: "/setting", element: protect("/setting", <Setting />) },
+      { path: "/saleorder", element: protect("/saleorder", <SaleOrder />) },
+      { path: "/invoice/:id", element: protect("/invoice", <InvoiceDetail />) },
+      { path: "/invoice", element: protect("/invoice", <Invoice />) },
+      { path: "/payment", element: protect("/payment", <Payment />) },
+      { path: "/return", element: protect("/return", <Return />) },
+      { path: "/salepos", element: protect("/salepos", <SalePos />) },
+      { path: "/pending-orders", element: protect("/pending-orders", <PendingOrders />) },
+      { path: "/supplier", element: protect("/supplier", <Supplier />) },
+      { path: "/purchaseorder", element: protect("/purchaseorder", <PurchaseOrder />) },
+      { path: "/purchasereturn", element: protect("/purchasereturn", <PurchaseReturn />) },
+      { path: "/goodreceived", element: protect("/goodreceived", <GoodReceived />) },
+      { path: "/transferhistory", element: protect("/transferhistory", <StockTransferHistory />) },
+      { path: "/stocktransfer", element: protect("/stocktransfer", <StockTransfer />) },
+      { path: "/transferrequest", element: protect("/transferrequest", <StockTransferRequest />) },
+      { path: "/reports", element: protect("/reports", <Report />) },
+      { path: "/alluser", element: protect("/alluser", <AllUsers />) },
+      { path: "/roles", element: protect("/roles", <Roles />) },
+      { path: "/brand", element: protect("/brand", <Brand />) },
 
     ],
   },

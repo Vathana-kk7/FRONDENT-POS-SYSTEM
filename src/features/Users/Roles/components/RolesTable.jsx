@@ -1,217 +1,34 @@
-import {
-  Eye,
-  MoreVertical,
-  Pencil,
-  Trash2,
-  ShieldCheck,
-  Lock,
-} from "lucide-react";
-import React from "react";
-import { rolesData } from "../data/Userdata";
+import { Eye, Pencil, ShieldCheck, Trash2 } from "lucide-react";
 
-function RolesTable() {
-  const getInitials = (name) => {
-    return name
-      .split(" ")
-      .map((word) => word[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
-  };
+const colors = ["bg-indigo-700", "bg-emerald-600", "bg-orange-500", "bg-pink-600", "bg-blue-600", "bg-purple-600"];
 
-  const getAvatarColor = (index) => {
-    const colors = [
-      "bg-indigo-700",
-      "bg-green-600",
-      "bg-orange-500",
-      "bg-pink-500",
-      "bg-blue-600",
-      "bg-purple-600",
-      "bg-green-600",
-      "bg-orange-500",
-    ];
+function initials(name = "") {
+  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toUpperCase();
+}
 
-    return colors[index % colors.length];
-  };
-
+export default function RolesTable({ roles, isLoading, onView, onEdit, onDelete, onPermissions, onToggleActive }) {
   return (
-    <div className="mt-5 max-h-[450px] overflow-x-auto overflow-y-auto rounded-xl border border-gray-200 bg-white shadow-sm scrollbar-none">
-      <table className="min-w-[1200px] w-full text-sm font-medium " >
-        {/* Header */}
-        <thead className="sticky top-0 z-40 ">
-          <tr className="border-b border-gray-200 text-left text-gray-700 bg-white">
-            {/* Checkbox */}
-            <th className="w-[55px] px-5 py-4">
-              <input
-                type="checkbox"
-                className="h-4 w-4 cursor-pointer rounded border-gray-300"
-              />
-            </th>
-
-            <th className="px-5 py-4 font-semibold">Role Name</th>
-            <th className="px-5 py-4 font-semibold">Departmnet</th>
-            <th className="px-5 py-4 font-semibold">Current Status</th>
-            <th className="px-5 py-4 font-semibold">Permissions Count</th>
-            <th className="px-5 py-4 font-semibold">Assigned Users</th>
-            <th className="px-5 py-4 font-semibold">Last Modefined</th>
-            <th className="px-5 py-4 text-center font-semibold">
-              Actions
-            </th>
-          </tr>
-        </thead>
-
-        {/* Body */}
-        <tbody>
-          {rolesData.map((role) => (
-            <tr
-              key={role.id}
-              className="border-b border-gray-100 transition-all hover:bg-gray-50"
-            >
-              {/* Checkbox */}
-              <td className="px-5 py-4">
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 cursor-pointer rounded border-gray-300"
-                />
-              </td>
-
-              {/* Role Name */}
-              <td className="px-5 py-4">
-                <div className="flex items-center gap-3 min-w-[180px]">
-                  <div
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white ${role.avatarBg}`}
-                  >
-                    {role.shortCode}
-                  </div>
-
-                  <div>
-                    <p className="font-semibold text-gray-800">
-                      {role.roleName}
-                    </p>
-
-                    {role.isProtected && (
-                      <div className="mt-1 flex items-center gap-1 text-xs text-gray-500">
-                        <Lock size={12} />
-                        <span>System Protected</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </td>
-
-              {/* Department */}
-              <td className="px-5 py-4">
-                {role.department ? (
-                  <span className="text-gray-700">
-                    {role.department}
-                  </span>
-                ) : (
-                  <span className="text-gray-400">—</span>
-                )}
-              </td>
-
-              {/* Current Status */}
-              <td className="px-5 py-4">
-                <span
-                  className={`inline-flex rounded-md px-3 py-1 text-xs font-medium ${
-                    role.status === "Active"
-                      ? "bg-green-100 text-green-700"
-                      : role.status === "Protected"
-                      ? "bg-gray-100 text-gray-700"
-                      : "bg-red-100 text-red-700"
-                  }`}
-                >
-                  {role.status}
-                </span>
-              </td>
-
-              {/* Permissions Count */}
-              <td className="px-5 py-4">
-                <button className="text-blue-700 underline underline-offset-2 hover:text-blue-900">
-                  {role.permissionsCount}{" "}
-                  <span className="text-gray-500 no-underline">
-                    (Details)
-                  </span>
-                </button>
-              </td>
-
-              {/* Assigned Users */}
-              <td className="px-5 py-4">
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold text-white ${role.assignedUser.bg}`}
-                  >
-                    {role.assignedUser.initials}
-                  </div>
-
-                  <span className="whitespace-nowrap text-gray-700">
-                    {role.assignedUser.name}
-                  </span>
-                </div>
-              </td>
-
-              {/* Last Modified */}
-              <td className="px-5 py-4 whitespace-nowrap">
-                <div className="text-gray-700">
-                  <p>{role.lastModifiedDate}</p>
-                  <p className="text-xs text-gray-500">
-                    {role.lastModifiedTime}
-                  </p>
-                </div>
-              </td>
-
-              {/* Actions */}
-              <td className="px-5 py-4">
-                <div className="flex justify-center gap-2">
-                  {/* View */}
-                  <button
-                    className="cursor-pointer rounded-lg border border-gray-200 p-2 text-gray-700 transition hover:bg-gray-50"
-                    title="View"
-                  >
-                    <Eye size={17} />
-                  </button>
-
-                  {/* Edit */}
-                  <button
-                    disabled={role.isProtected}
-                    className={`rounded-lg border p-2 transition ${
-                      role.isProtected
-                        ? "cursor-not-allowed border-gray-100 text-gray-300"
-                        : "cursor-pointer border-gray-200 text-gray-700 hover:bg-gray-50"
-                    }`}
-                    title={
-                      role.isProtected
-                        ? "System Protected"
-                        : "Edit"
-                    }
-                  >
-                    <Pencil size={17} />
-                  </button>
-
-                  {/* Delete */}
-                  <button
-                    disabled={role.isProtected}
-                    className={`rounded-lg border p-2 transition ${
-                      role.isProtected
-                        ? "cursor-not-allowed border-gray-100 text-gray-300"
-                        : "cursor-pointer border-red-200 text-red-500 hover:bg-red-50"
-                    }`}
-                    title={
-                      role.isProtected
-                        ? "System Protected"
-                        : "Delete"
-                    }
-                  >
-                    <Trash2 size={17} />
-                  </button>
-                </div>
-              </td>
-            </tr>
-          ))}
+    <div className="mt-5 max-h-[560px] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+      <table className="w-full min-w-[1050px] text-left text-sm">
+        <thead className="sticky top-0 z-10 bg-gray-50 text-gray-600"><tr><th className="px-4 py-3"><input type="checkbox" aria-label="Select all roles" /></th>{["Role Name", "Department", "Current Status", "Permissions Count", "Assigned Users", "Last Modified", "Actions"].map((heading) => <th key={heading} className="whitespace-nowrap px-4 py-3 font-semibold">{heading}</th>)}</tr></thead>
+        <tbody className="divide-y divide-gray-100">
+          {isLoading && <tr><td colSpan="8" className="px-4 py-12 text-center text-gray-500">Loading roles...</td></tr>}
+          {!isLoading && roles.length === 0 && <tr><td colSpan="8" className="px-4 py-12 text-center text-gray-500">No roles match these filters.</td></tr>}
+          {!isLoading && roles.map((role, index) => {
+            const assigned = role.users ?? [];
+            return <tr key={role.id} className="hover:bg-gray-50">
+              <td className="px-4 py-3"><input type="checkbox" aria-label={`Select ${role.name}`} /></td>
+              <td className="px-4 py-3"><div className="flex min-w-[170px] items-center gap-3"><div className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold text-white ${colors[index % colors.length]}`}>{initials(role.name)}</div><span className="font-medium text-gray-900">{role.name}</span></div></td>
+              <td className="px-4 py-3 text-gray-700">{role.department || "—"}</td>
+              <td className="px-4 py-3"><button type="button" className={`rounded-full px-3 py-1 text-xs font-semibold ${role.is_active ? "bg-emerald-50 text-emerald-700" : "bg-gray-100 text-gray-600"}`} onClick={() => onToggleActive(role)}>{role.is_active ? "Active" : "Inactive"}</button></td>
+              <td className="px-4 py-3"><button type="button" className="inline-flex items-center gap-1 whitespace-nowrap text-blue-700 hover:text-blue-900" onClick={() => onPermissions(role)}><ShieldCheck size={15} />{role.permissions_count ?? role.permissions?.length ?? 0} (Details)</button></td>
+              <td className="px-4 py-3"><div className="flex items-center gap-2"><div className="flex -space-x-2">{assigned.slice(0, 3).map((user) => <span key={user.id} title={user.name} className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-indigo-100 text-[10px] font-semibold text-indigo-800">{initials(user.name)}</span>)}</div><span className="whitespace-nowrap text-gray-700">{role.users_count ?? assigned.length} users</span></div></td>
+              <td className="px-4 py-3 whitespace-nowrap text-gray-600">{role.updated_at ? new Date(role.updated_at).toLocaleDateString() : "—"}</td>
+              <td className="px-4 py-3"><div className="flex items-center justify-center gap-1"><button type="button" title="View" aria-label={`View ${role.name}`} className="rounded-md border border-gray-200 p-2 text-gray-600 hover:bg-gray-100" onClick={() => onView(role)}><Eye size={16} /></button><button type="button" title="Edit" aria-label={`Edit ${role.name}`} className="rounded-md border border-gray-200 p-2 text-gray-600 hover:bg-gray-100" onClick={() => onEdit(role)}><Pencil size={16} /></button><button type="button" title="Delete" aria-label={`Delete ${role.name}`} className="rounded-md border border-red-100 p-2 text-red-600 hover:bg-red-50" onClick={() => onDelete(role)}><Trash2 size={16} /></button></div></td>
+            </tr>;
+          })}
         </tbody>
       </table>
     </div>
   );
 }
-
-export default RolesTable;

@@ -3,6 +3,21 @@ import AuthService from '../features/auth/services/auth.service';
 
 const AuthContext = createContext();
 
+function normalizeUser(user) {
+  if (!user || typeof user !== "object") return null;
+
+  const permissions = Array.isArray(user.permissions)
+    ? user.permissions
+    : user.role?.permissions ?? [];
+
+  return {
+    ...user,
+    permissions: permissions
+      .map((permission) => (typeof permission === "string" ? permission : permission?.slug))
+      .filter(Boolean),
+  };
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -10,7 +25,7 @@ export function AuthProvider({ children }) {
   const refreshUser = async () => {
     try {
       const userData = await AuthService.getUser();
-      const normalizedUser = userData?.data ?? userData?.user ?? userData;
+      const normalizedUser = normalizeUser(userData?.data ?? userData?.user ?? userData);
       setUser(normalizedUser ?? null);
       return normalizedUser ?? null;
     } catch (error) {
@@ -65,6 +80,7 @@ export function AuthProvider({ children }) {
         user,
         setUser,
         loading,
+        refreshUser,
         loginContext,
         logoutContext,
       }}

@@ -1,8 +1,8 @@
-import { Download, Plus } from 'lucide-react'
-import React, { useState } from 'react'
+import { Download } from 'lucide-react'
+import { useState } from 'react'
 import DatePicker from '../../../components/common/DatePicker'
 import { closestCenter, DndContext } from '@dnd-kit/core'
-import { ProductsCards } from '../data/ReportData'
+import { ReportsCards } from '../data/ReportData'
 import { arrayMove, rectSortingStrategy, SortableContext } from '@dnd-kit/sortable'
 import SortableCard from '../components/SortableCard'
 import { useReportLayout } from '../../../context/ReportLayoutContext'
@@ -11,31 +11,23 @@ import TrasferStatus from '../components/TrasferStatus'
 import TopLocationsByTransfers from '../components/TopLocationsByTransfers'
 import ImformationTransfer from '../components/ImformationTransfer'
 import ImformationTransferRequest from '../components/ImformationTransferRequest'
-import RecntTransfer from '../components/RecntTransfer'
 import RecentOrder from '../components/RecentOrder'
 
 function Report() {
   const {Showdrag}=useReportLayout();
-  const [cards,setCards]=useState(ProductsCards);
+  const [orderedCards, setOrderedCards] = useState(ReportsCards);
   function handleDragEnd(event) {
-  
-      const { active, over } = event;
-  
-      if (!over) return;
-  
-      if (active.id !== over.id) {
-  
-        const oldIndex = cards.findIndex(
-          (item) => item.id === active.id
-        );
-  
-        const newIndex = cards.findIndex(
-          (item) => item.id === over.id
-        );
-  
-        setCards(arrayMove(cards, oldIndex, newIndex));
-      }
-    }
+     const { active, over } = event;
+     if (!over) return;
+     if (active.id !== over.id) {
+       setOrderedCards((prev) => {
+         const oldIndex = prev.findIndex((item) => item.id === active.id);
+         const newIndex = prev.findIndex((item) => item.id === over.id);
+         if (oldIndex === -1 || newIndex === -1) return prev;
+         return arrayMove(prev, oldIndex, newIndex);
+       });
+     }
+   }
   return (
     <div className='px-5'>
         <div className='flex justify-between'>
@@ -64,12 +56,12 @@ function Report() {
           onDragEnd={handleDragEnd}
         >
           <SortableContext
-            items={cards}
+            items={orderedCards}
             strategy={rectSortingStrategy}
           >
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mt-5">
   
-              {cards.map((card) => (
+              {orderedCards.map((card) => (
                 <SortableCard
                   key={card.id}
                   card={card}

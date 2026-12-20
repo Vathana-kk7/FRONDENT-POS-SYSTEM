@@ -125,7 +125,9 @@ export default function Login() {
                   <div className="ms-2 text-gray-700 font-normal">Remember me</div>
                 </div>
                 <div>
-                  <h1 className="text-blue-800 font-semibold cursor-pointer">Forgot password?</h1>
+                  <button type="button" onClick={() => navigate("/forgot-password")} className="text-blue-800 font-semibold">
+                    Forgot password?
+                  </button>
                 </div>
               </div>
               <button type="submit" disabled={loading} className="cursor-pointer bg-blue-800 w-full rounded-lg px-4 py-3 text-white font-medium">
@@ -146,9 +148,9 @@ export default function Login() {
                   <h1 className="font-medium text-black">Continue with Google</h1>
                 </div>
               </div>
-               <div className="flex justify-center items-center">
-                 <h1>Don't have an account? <span onClick={()=> navigate("/register")} className="text-blue-800 font-semibold cursor-pointer">Sign up</span></h1>
-               </div>
+              <p className="text-center text-sm text-gray-600">
+                Need an account? Contact your administrator.
+              </p>
             </form>
           </div>
         </div>

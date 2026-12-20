@@ -21,6 +21,16 @@ const AuthService = {
         await authApi.get("/sanctum/csrf-cookie");
     },
 
+    async requestPasswordReset(email) {
+        const response = await publicApi.post("/forgot-password", { email });
+        return response.data;
+    },
+
+    async resetPassword(data) {
+        const response = await publicApi.post("/reset-password", data);
+        return response.data;
+    },
+
     // 🔑 ប្រើ Endpoint ស្រាប់របស់ Sanctum
     async getUser() {
         try {
@@ -32,6 +42,23 @@ const AuthService = {
             }
             throw error;
         }
+    },
+
+    async updateProfile(data) {
+        if (typeof File !== "undefined" && data.avatar instanceof File) {
+            const formData = new FormData();
+            Object.entries(data).forEach(([key, value]) => {
+                if (value !== undefined && value !== null) formData.append(key, value);
+            });
+            formData.append("_method", "PATCH");
+            const response = await privateApi.post("/user/profile", formData, {
+                headers: { "Content-Type": "multipart/form-data" },
+            });
+            return response.data;
+        }
+
+        const response = await privateApi.patch("/user/profile", data);
+        return response.data;
     },
 
     async register(data) {
