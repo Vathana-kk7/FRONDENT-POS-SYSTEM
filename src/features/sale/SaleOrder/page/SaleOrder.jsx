@@ -1,15 +1,22 @@
 import { Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import Swal from "sweetalert2";
+import { useQueryClient } from "@tanstack/react-query";
 import SaleReceiptModal from "../../components/SaleReceiptModal";
 import useGetAllSales from "../../hook/useGetAllSales";
+import SaleService from "../../service/SaleService";
 import SaleOrderPagination from "../components/SaleOrderPagination";
 import SaleOrderTable from "../components/SaleOrderTable";
 import { useTranslation } from "../../../../utils/i18n";
+import { useAuthContext } from "../../../../context/AuthContext";
+import { showToast } from "../../../../utils/toast";
 
 const PER_PAGE = 20;
 
 export default function SaleOrder() {
   const t = useTranslation();
+  const queryClient = useQueryClient();
+  const { user } = useAuthContext();
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [dateFrom, setDateFrom] = useState("");
@@ -17,6 +24,9 @@ export default function SaleOrder() {
   const [paymentStatus, setPaymentStatus] = useState("");
   const [page, setPage] = useState(1);
   const [selectedSale, setSelectedSale] = useState(null);
+  const [cancellingSaleId, setCancellingSaleId] = useState(null);
+  const roleName = typeof user?.role === "string" ? user.role : user?.role?.name;
+  const canCancelSales = ["admin", "manager"].includes(String(roleName ?? "").toLowerCase());
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -48,6 +58,41 @@ export default function SaleOrder() {
     setDateTo("");
     setPaymentStatus("");
     setPage(1);
+  }
+
+  async function cancelSale(sale) {
+    const result = await Swal.fire({
+      title: t("Void this sale?"),
+      text: t("Stock will be restored. Payment history will remain, and no refund will be issued."),
+      input: "textarea",
+      inputLabel: t("Cancellation reason"),
+      inputValue: t("Cancelled at the user's request."),
+      inputPlaceholder: t("Enter the reason for cancellation"),
+      inputAttributes: { "aria-label": t("Cancellation reason") },
+      showCancelButton: true,
+      confirmButtonText: t("Void sale"),
+      confirmButtonColor: "#b91c1c",
+      inputValidator: (value) => (
+        value?.trim().length >= 3
+          ? undefined
+          : t("Enter a reason of at least 3 characters.")
+      ),
+    });
+    if (!result.isConfirmed) return;
+
+    setCancellingSaleId(sale.id);
+    try {
+      await SaleService.cancel(sale.id, { reason: result.value.trim() });
+      await queryClient.invalidateQueries({ queryKey: ["sales"] });
+      showToast(t("Sale cancelled and stock restored."), "success");
+    } catch (requestError) {
+      const message = requestError?.response?.data?.message
+        || requestError?.message
+        || t("Sale could not be cancelled.");
+      showToast(message, "error");
+    } finally {
+      setCancellingSaleId(null);
+    }
   }
 
   return (
@@ -133,6 +178,8 @@ export default function SaleOrder() {
         isLoading={isLoading}
         isError={isError}
         onView={setSelectedSale}
+        onCancel={canCancelSales ? cancelSale : undefined}
+        cancellingSaleId={cancellingSaleId}
       />
       {total > 0 && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">

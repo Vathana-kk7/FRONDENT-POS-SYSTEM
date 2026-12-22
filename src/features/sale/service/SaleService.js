@@ -18,6 +18,11 @@ const SaleService = {
     const response = await privateApi.post("/sales", data);
     return response.data;
   },
+
+  async cancel(id, data) {
+    const response = await privateApi.post(`/sales/${id}/cancel`, data);
+    return response.data;
+  },
 };
 
 export default SaleService;

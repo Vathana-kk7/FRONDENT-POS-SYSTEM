@@ -1,4 +1,4 @@
-import { Eye } from "lucide-react";
+import { Ban, Eye } from "lucide-react";
 import { formatCurrency } from "../../utils/posFormat";
 import { formatAppDateTime } from "../../../../utils/formatSettings";
 import { useTranslation } from "../../../../utils/i18n";
@@ -7,7 +7,14 @@ function formatDate(date) {
   return formatAppDateTime(date);
 }
 
-export default function SaleOrderTable({ sales = [], isLoading, isError, onView }) {
+export default function SaleOrderTable({
+  sales = [],
+  isLoading,
+  isError,
+  onView,
+  onCancel,
+  cancellingSaleId,
+}) {
   const t = useTranslation();
   return (
     <div className="mt-5 max-h-[575px] overflow-auto rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -48,19 +55,37 @@ export default function SaleOrderTable({ sales = [], isLoading, isError, onView 
               <td className="px-5 py-4 text-right font-medium">{formatCurrency(sale.total)}</td>
               <td className="px-5 py-4 capitalize">{String(sale.payment_method || "cash").replaceAll("_", " ")}</td>
               <td className="px-5 py-4">
-                <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold capitalize text-green-700">
-                  {sale.payment_status || "paid"}
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+                  sale.status === "cancelled"
+                    ? "bg-gray-100 text-gray-700"
+                    : "bg-green-50 text-green-700"
+                }`}>
+                  {sale.status === "cancelled" ? t("Cancelled") : t(sale.payment_status || "paid")}
                 </span>
               </td>
-              <td className="px-5 py-4 text-center">
-                <button
-                  type="button"
-                  aria-label={`View receipt ${sale.invoice_no}`}
-                  onClick={() => onView?.(sale)}
-                  className="rounded-lg border border-blue-200 p-2 hover:bg-white"
-                >
-                  <Eye size={18} className="text-blue-700" />
-                </button>
+              <td className="px-5 py-4">
+                <div className="flex items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    aria-label={`View receipt ${sale.invoice_no}`}
+                    onClick={() => onView?.(sale)}
+                    className="rounded-lg border border-blue-200 p-2 hover:bg-white"
+                  >
+                    <Eye size={18} className="text-blue-700" />
+                  </button>
+                  {onCancel && sale.status === "completed" && (
+                    <button
+                      type="button"
+                      aria-label={`${t("Void sale")} ${sale.invoice_no}`}
+                      title={t("Void sale")}
+                      disabled={cancellingSaleId === sale.id}
+                      onClick={() => onCancel(sale)}
+                      className="rounded-lg border border-red-200 p-2 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Ban size={18} className="text-red-700" />
+                    </button>
+                  )}
+                </div>
               </td>
             </tr>
           ))}

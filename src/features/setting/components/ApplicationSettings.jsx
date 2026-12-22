@@ -1,9 +1,55 @@
 import { Barcode, Bell, Printer, Trash2, Volume2 } from "lucide-react";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "../../../utils/i18n";
+import { showToast } from "../../../utils/toast";
+import {
+  downloadOfflineKhmerVoice,
+  hasOfflineKhmerVoice,
+} from "../../../utils/khmerTts";
 
 function ApplicationSettings({ settings, toggleSetting, Toggle }) {
   const t = useTranslation();
+  const [khmerVoiceReady, setKhmerVoiceReady] = useState(false);
+  const [isCheckingKhmerVoice, setIsCheckingKhmerVoice] = useState(true);
+  const [isDownloadingKhmerVoice, setIsDownloadingKhmerVoice] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    hasOfflineKhmerVoice()
+      .then((ready) => {
+        if (active) setKhmerVoiceReady(ready);
+      })
+      .catch((error) => {
+        console.error("Could not check for the offline Khmer voice:", error);
+        if (active) showToast("Could not check offline Khmer voice storage.", "error");
+      })
+      .finally(() => {
+        if (active) setIsCheckingKhmerVoice(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handleKhmerVoiceDownload() {
+    setIsDownloadingKhmerVoice(true);
+    setDownloadProgress(0);
+    try {
+      await downloadOfflineKhmerVoice((loaded, total) => {
+        setDownloadProgress(Math.min(100, Math.floor((loaded / total) * 100)));
+      });
+      setKhmerVoiceReady(true);
+      showToast("Khmer voice is ready for offline use.", "success");
+    } catch (error) {
+      console.error("Could not download the offline Khmer voice:", error);
+      showToast("Could not download the Khmer voice. Check your connection and storage.", "error");
+    } finally {
+      setIsDownloadingKhmerVoice(false);
+    }
+  }
+
   const SettingRow = ({
     icon: Icon,
     title,
@@ -63,10 +109,40 @@ function ApplicationSettings({ settings, toggleSetting, Toggle }) {
         <SettingRow
           icon={Volume2}
           title="Enable Sale Sound"
-          description="Play sound on successful sale"
+          description="Download an offline Khmer voice for this device"
           enabled={settings.saleSound}
           setting="saleSound"
         />
+
+        <div className="border-b border-gray-100 py-3 last:border-b-0">
+          <p className="ml-[52px] text-xs text-gray-500">
+            {t("Download the 110 MB voice model; speech runs locally afterward.")}
+          </p>
+          <div className="ml-[52px] mt-2 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handleKhmerVoiceDownload}
+              disabled={isCheckingKhmerVoice || isDownloadingKhmerVoice || khmerVoiceReady}
+              className="rounded-md bg-purple-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-purple-800 disabled:cursor-not-allowed disabled:bg-gray-400"
+            >
+              {isCheckingKhmerVoice
+                ? t("Checking Khmer voice...")
+                : isDownloadingKhmerVoice
+                  ? `${t("Downloading Khmer voice...")} ${downloadProgress}%`
+                  : khmerVoiceReady
+                    ? t("Khmer voice ready for offline use")
+                    : t("Download Khmer voice (110 MB)")}
+            </button>
+            <a
+              href="https://huggingface.co/sengtha/khmer-tts-female-v2"
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs text-purple-700 underline"
+            >
+              {t("Khmer TTS by Sengtha, trained on DDD-Cambodia · CC BY-SA 4.0")}
+            </a>
+          </div>
+        </div>
 
         <SettingRow
           icon={Printer}

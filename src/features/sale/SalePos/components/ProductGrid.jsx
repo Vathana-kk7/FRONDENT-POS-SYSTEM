@@ -98,7 +98,13 @@ export default function ProductGrid({ search, onAdd }) {
                   key={product.id}
                   type="button"
                   disabled={stock <= 0}
-                  onClick={() => onAdd?.(product)}
+                  onClick={() => {
+                    const categoryName = product.category?.name
+                      ?? product.category_name
+                      ?? (typeof product.category === "string" ? product.category : undefined)
+                      ?? categories.find((category) => String(category.id) === String(product.category_id))?.name;
+                    onAdd?.({ ...product, category_name: categoryName });
+                  }}
                   aria-label={`Add ${product.name} to cart`}
                   className="group min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white p-3 text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none"
                 >

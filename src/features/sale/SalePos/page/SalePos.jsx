@@ -11,8 +11,15 @@ import {
   fromCents,
   toCents,
 } from "../../utils/posFormat";
+import {
+  playSaleAnnouncement,
+  prepareSaleAnnouncementPlayback,
+} from "../../../../utils/saleSound";
+import { NOTIFICATIONS_UPDATED_EVENT } from "../../../../utils/notificationEvents";
 import BageCart from "../components/BageCart";
 import ProductGrid from "../components/ProductGrid";
+
+let hasShownMissingKhmerModelWarning = false;
 
 export default function SalePos() {
   const [cart, setCart] = useState([]);
@@ -62,6 +69,11 @@ export default function SalePos() {
 
   async function completeSale() {
     setCheckoutError("");
+    if (customer?.id == null) {
+      setCheckoutError("Select a customer before completing this sale.");
+      return;
+    }
+
     const totals = calculateSaleTotals(cart, discount);
     const amountPaidValid = /^\d+(?:\.\d{1,2})?$/.test(String(amountPaid).trim());
 
@@ -91,8 +103,20 @@ export default function SalePos() {
     };
 
     try {
+      prepareSaleAnnouncementPlayback();
       const response = await mutateAsync(payload);
       const sale = response?.data ?? response;
+      window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT));
+      void playSaleAnnouncement().then((announcementStatus) => {
+        if (announcementStatus === "missing-model" && !hasShownMissingKhmerModelWarning) {
+          hasShownMissingKhmerModelWarning = true;
+          showToast("Download the offline Khmer voice in Settings first.", "warning");
+        } else if (announcementStatus === "audio-unavailable") {
+          showToast("Sale announcements are not supported in this browser.", "warning");
+        } else if (announcementStatus === "failed") {
+          showToast("Could not play the Khmer sale announcement.", "error");
+        }
+      });
       console.log("Created sale response:", sale);
 
       setReceipt({

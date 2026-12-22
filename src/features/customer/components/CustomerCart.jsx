@@ -1,4 +1,4 @@
-function CustomerCart({ card }) {
+function CustomerCart({ card, isLoading = false }) {
 
   // Safety check
   if (!card) {
@@ -57,8 +57,20 @@ function CustomerCart({ card }) {
           {card.title}
         </h1>
 
-        <p className="text-2xl font-bold text-blue-800">
-          {card.value}
+        <p className="text-2xl font-bold text-blue-800" aria-busy={isLoading}>
+          {isLoading ? (
+            <>
+              <span
+                aria-hidden="true"
+                className={`block h-7 animate-pulse rounded bg-gray-200 ${
+                  card.id === 4 ? "w-28" : "w-14"
+                }`}
+              />
+              <span className="sr-only">Loading statistic</span>
+            </>
+          ) : (
+            card.value
+          )}
         </p>
 
       </div>

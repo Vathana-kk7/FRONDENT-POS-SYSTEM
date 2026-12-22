@@ -3,7 +3,7 @@ import { CSS } from "@dnd-kit/utilities";
 
 import CustomerCart from "./CustomerCart";
 
-function SortableCard({ card, disabled }) {
+function SortableCard({ card, disabled, isLoading = false }) {
 
   const {
     attributes,
@@ -33,6 +33,7 @@ function SortableCard({ card, disabled }) {
 
       <CustomerCart
         card={card}
+        isLoading={isLoading}
       />
 
     </div>

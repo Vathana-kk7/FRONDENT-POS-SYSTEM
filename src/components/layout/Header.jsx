@@ -1,5 +1,5 @@
 // components/layout/Header.jsx
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, Mail, Bell, ChevronDown, User, Settings, LogOut } from "lucide-react";
 import useAuth from "../../features/auth/hooks/useAuth";
@@ -8,6 +8,7 @@ import { hasPermission } from "../../utils/permissions";
 import { showToast } from "../../utils/toast";
 import { useGeneralSettings } from "../../context/GeneralSettingsContext";
 import { useTranslation } from "../../utils/i18n";
+import { NOTIFICATIONS_UPDATED_EVENT } from "../../utils/notificationEvents";
 
 export default function Header() {
   const { user, logout } = useAuth();
@@ -21,6 +22,8 @@ export default function Header() {
   const [notificationUnread, setNotificationUnread] = useState(0);
   const [messageUnread, setMessageUnread] = useState(0);
   const [notificationError, setNotificationError] = useState("");
+  const notificationsRef = useRef(null);
+  const profileMenuRef = useRef(null);
   const roleLabel = typeof user?.role === "string" ? user.role : user?.role?.name;
   const canOpenSettings = hasPermission(user, "settings.view");
 
@@ -45,9 +48,53 @@ export default function Header() {
     if (!user) return undefined;
 
     refreshHeaderData();
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, refreshHeaderData);
     const timer = window.setInterval(refreshHeaderData, 30000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, refreshHeaderData);
+    };
   }, [user, refreshHeaderData]);
+
+  useEffect(() => {
+    if (!showNotifications) return undefined;
+
+    const handlePointerDown = (event) => {
+      if (!notificationsRef.current?.contains(event.target)) {
+        setShowNotifications(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setShowNotifications(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showNotifications]);
+
+  useEffect(() => {
+    if (!showProfileMenu) return undefined;
+
+    const handlePointerDown = (event) => {
+      if (!profileMenuRef.current?.contains(event.target)) {
+        setShowProfileMenu(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setShowProfileMenu(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [showProfileMenu]);
 
   const handleNotificationClick = async (notification) => {
     try {
@@ -138,7 +185,7 @@ export default function Header() {
           )}
         </button>
 
-        <div className="relative">
+        <div className="relative" ref={notificationsRef}>
           <button
             type="button"
             onClick={() => setShowNotifications((shown) => !shown)}
@@ -214,7 +261,7 @@ export default function Header() {
         </div>
 
         {/* Profile Menu */}
-        <div className="relative">
+        <div className="relative" ref={profileMenuRef}>
           <button
             type="button"
             aria-expanded={showProfileMenu}

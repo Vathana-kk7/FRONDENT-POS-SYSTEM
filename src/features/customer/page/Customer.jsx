@@ -398,9 +398,7 @@ const toggleColumn = (columnKey) => {
                 ...card,
                 value: isStatsError
                   ? 'Unavailable'
-                  : isStatsLoading
-                    ? 'Loading...'
-                    : card.id === 4
+                  : card.id === 4
                       ? formatTotalSales.format(Number(value) || 0)
                       : Number(value) || 0,
               };
@@ -410,6 +408,7 @@ const toggleColumn = (columnKey) => {
                   key={card.id}
                   card={displayCard}
                   disabled={!drages}
+                  isLoading={isStatsLoading}
                 />
               );
             })}

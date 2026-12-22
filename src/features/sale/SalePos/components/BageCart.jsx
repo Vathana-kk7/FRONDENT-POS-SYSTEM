@@ -67,6 +67,7 @@ export default function BageCart({
   const changeCents = paidCents - totals.totalCents;
   const insufficient = paidCents < totals.totalCents;
   const canCheckout = cart.length > 0
+    && customer?.id != null
     && totals.discountValid
     && totals.discountWithinSubtotal
     && amountPaidValid
@@ -101,7 +102,7 @@ export default function BageCart({
 
       <section className="shrink-0 border-b border-gray-100 p-3">
         <label htmlFor="sale-customer-search" className="mb-1.5 block text-xs font-semibold text-gray-700">
-          Customer <span className="font-normal text-gray-400">(optional)</span>
+          Customer <span className="font-normal text-red-600">(required)</span>
         </label>
         <div ref={customerPickerRef} className="relative">
           {customer ? (
@@ -288,6 +289,11 @@ export default function BageCart({
           <span className="text-base font-bold text-green-700">{formatCurrency(String(Math.max(0, changeCents) / 100))}</span>
         </div>
         {error && <p role="alert" className="mt-2 text-xs text-red-600">{error}</p>}
+        {cart.length > 0 && customer?.id == null && (
+          <p role="status" className="mt-2 text-xs text-amber-700">
+            Select a customer before completing this sale.
+          </p>
+        )}
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button
             type="button"
