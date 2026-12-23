@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import useGetAllProduct from "../../product/hook/useGetAllProduct";
 
-const FALLBACK_IMG = "/src/assets/Images/com.png";
+const FALLBACK_IMG = "/Images/com.png";
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
   import.meta.env.VITE_BACKEND_URL ||

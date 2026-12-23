@@ -4,7 +4,7 @@ import useGetAllProduct from "../../product/hook/useGetAllProduct"; // កែ pa
 import { filterSalesByDateRange } from "../utils/dateRange";
 
 const EXCLUDED_STATUSES = ["cancelled", "canceled", "void", "refunded"];
-const FALLBACK_IMG = "/src/assets/Images/com.png";
+const FALLBACK_IMG = "/Images/com.png";
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
   import.meta.env.VITE_BACKEND_URL ||

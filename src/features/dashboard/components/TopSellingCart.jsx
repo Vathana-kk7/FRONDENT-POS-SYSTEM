@@ -1,7 +1,7 @@
 import React from "react";
 import useTopSellingProducts from "../hook/useTopSellingProducts";
 
-const FALLBACK_IMG = "/src/assets/Images/com.png";
+const FALLBACK_IMG = "/Images/com.png";
 
 function TopSellingSkeleton({ count = 5 }) {
   return (

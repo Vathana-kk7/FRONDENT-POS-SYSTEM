@@ -4,7 +4,7 @@ function ReturnUnderTable() {
   const products = [
     {
       id: 1,
-      image: "/src/assets/Images/com.png",
+      image: "/Images/com.png",
       name: "HP Pavilion 15",
       sku: "LAP-HP-001",
       description: "15.6\" FHD, i5, 8GB RAM, 512GB SSD",
@@ -16,7 +16,7 @@ function ReturnUnderTable() {
     },
     {
       id: 2,
-      image: "/src/assets/Images/com.png",
+      image: "/Images/com.png",
       name: "Logitech Wireless Mouse",
       sku: "ACC-LOG-002",
       description: "2.4GHz, 1000 DPI, Black",
@@ -28,7 +28,7 @@ function ReturnUnderTable() {
     },
     {
       id: 3,
-      image: "/src/assets/Images/com.png",
+      image: "/Images/com.png",
       name: "Dell Keyboard KB216",
       sku: "ACC-DEL-003",
       description: "USB, Black",
@@ -40,7 +40,7 @@ function ReturnUnderTable() {
     },
     {
       id: 4,
-      image: "/src/assets/Images/com.png",
+      image: "/Images/com.png",
       name: 'Samsung 24" Monitor',
       sku: "MON-SAM-004",
       description: "24\", IPS, FHD, 75Hz",

@@ -270,7 +270,7 @@ export default function Header() {
             className="flex items-center gap-2"
           >
             <img
-              src={user?.avatar_url || user?.avatar || "/src/assets/Images/vathana.jpg"}
+              src={user?.avatar_url || user?.avatar || "/Images/vathana.jpg"}
               alt="avatar"
               className="w-9 h-9 rounded-full object-cover"
             />
