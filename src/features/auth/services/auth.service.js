@@ -1,13 +1,19 @@
 import axios from "axios";
 import { publicApi, privateApi } from "../../../services/api";
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
+const AUTH_BASE_URL = /^https?:\/\//i.test(API_BASE_URL)
+    ? new URL(API_BASE_URL).origin
+    : "";
+
 const authApi = axios.create({
-  baseURL: "",
+  baseURL: AUTH_BASE_URL,
   headers: {
     Accept: "application/json",
     "Content-Type": "application/json",
   },
   withCredentials: true,
+  withXSRFToken: true,
 });
 
 const AuthService = {

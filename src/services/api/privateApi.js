@@ -11,6 +11,7 @@ const privateApi = axios.create({
   },
    // Allow browser send HttpOnly Cookie
   withCredentials: true,
+  withXSRFToken: true,
 });
 
 

@@ -18,3 +18,5 @@ If you are developing a production application, we recommend using TypeScript wi
 ## Deploying to Cloudflare Workers
 
 The Wrangler configuration runs `npm run build` before deployment so the `dist` directory exists when Wrangler uploads the static assets. In Cloudflare Worker Builds, use `npx wrangler deploy` as the deploy command. For a local deployment, run `npm run deploy`.
+
+Set the Worker Build variable `VITE_API_URL` to the Laravel API base URL (for example, `https://api.adaptposkh.com/api`). Vite embeds this value at build time. For Sanctum cookie authentication, configure Laravel CORS to allow `https://adaptposkh.com` with credentials, and configure Sanctum/session cookies for the `adaptposkh.com` domain.

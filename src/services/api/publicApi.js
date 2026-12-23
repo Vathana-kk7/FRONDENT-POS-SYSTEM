@@ -11,6 +11,7 @@ const publicApi = axios.create({
   },
   // Allow browser send HttpOnly Cookie
   withCredentials: true,
+  withXSRFToken: true,
 });
 
 export default publicApi;
