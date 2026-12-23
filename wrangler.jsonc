@@ -3,6 +3,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "wispy-scene-a4e4",
   "compatibility_date": "2026-12-07",
+  "build": {
+    "command": "npm run build"
+  },
   "observability": {
     "enabled": true
   },

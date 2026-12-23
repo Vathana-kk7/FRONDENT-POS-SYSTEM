@@ -17,6 +17,4 @@ If you are developing a production application, we recommend using TypeScript wi
 
 ## Deploying to Cloudflare Workers
 
-In the Worker Builds settings, set the build command to `npm run build` and the deploy command to `npx wrangler deploy`. The build step creates the `dist` directory configured as the Worker’s static assets; deploying without that step fails because `dist` does not exist.
-
-For a local deployment, run `npm run deploy`.
+The Wrangler configuration runs `npm run build` before deployment so the `dist` directory exists when Wrangler uploads the static assets. In Cloudflare Worker Builds, use `npx wrangler deploy` as the deploy command. For a local deployment, run `npm run deploy`.
