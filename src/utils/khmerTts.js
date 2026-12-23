@@ -187,8 +187,39 @@ export function prepareKhmerAudioPlayback() {
   }
 }
 
+const ORT_CDN_VERSION = "1.21.0";
+const ORT_CDN_BASE = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_CDN_VERSION}/dist/`;
+
+async function loadOrtRuntime() {
+  if (typeof window === "undefined") {
+    throw new Error("ONNX Runtime is only available in the browser.");
+  }
+  if (!window.ort) {
+    await new Promise((resolve, reject) => {
+      const existing = document.querySelector('script[data-ort-cdn="true"]');
+      if (existing) {
+        if (window.ort) return resolve();
+        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener("error", () => reject(new Error("Failed to load onnxruntime-web from CDN")), { once: true });
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = `${ORT_CDN_BASE}ort.min.js`;
+      script.async = true;
+      script.dataset.ortCdn = "true";
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error("Failed to load onnxruntime-web from CDN"));
+      document.head.appendChild(script);
+    });
+  }
+  const ort = window.ort;
+  if (!ort) throw new Error("onnxruntime-web global is unavailable after CDN load.");
+  if (ort.env?.wasm) ort.env.wasm.wasmPaths = ORT_CDN_BASE;
+  return ort;
+}
+
 async function createSession(model) {
-  const ort = await import("onnxruntime-web");
+  const ort = await loadOrtRuntime();
   ort.env.wasm.numThreads = 1;
   return ort.InferenceSession.create(model, {
     executionProviders: ["wasm"],
@@ -228,7 +259,7 @@ export async function speakKhmerText(text) {
   }
 
   const session = await getSession(assets.model);
-  const ort = await import("onnxruntime-web");
+  const ort = await loadOrtRuntime();
   const output = await session.run({
     x: new ort.Tensor("int64", BigInt64Array.from(ids, BigInt), [1, ids.length]),
     x_lengths: new ort.Tensor("int64", BigInt64Array.of(BigInt(ids.length)), [1]),
