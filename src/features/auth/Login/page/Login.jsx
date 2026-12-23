@@ -2,6 +2,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 import { ShieldCheck, SlidersHorizontal } from "lucide-react";
+import googleImage from "../../../../assets/Images/google.png";
+import languageImage from "../../../../assets/Images/lang.png";
+import noImage from "../../../../assets/Images/no.png";
+import peopleImage from "../../../../assets/Images/people.png";
+import smallImage from "../../../../assets/Images/small.png";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -38,10 +43,10 @@ export default function Login() {
                 shadow-[0_0_35px_rgba(0,0,0,0.15)]">
           <div className=" bg-blue-800 w-[675px] rounded-l-[20px] p-15 ">
             <div className="relative">
-              <img src="/src/assets/Images/small.png" className="w-50 mt-10 ms-100 absolute" alt="" />
+              <img src={smallImage} className="w-50 mt-10 ms-100 absolute" alt="" />
             </div>
             <div className="relative">
-              <img src="/src/assets/Images/small.png" className="w-50 mt-17 me-100 absolute" alt="" />
+              <img src={smallImage} className="w-50 mt-17 me-100 absolute" alt="" />
             </div>
           <div>
             <h1 className="text-3xl text-white font-bold">POS <span className="text-amber-600 text-3xl fw-bold">SYSTEM</span></h1>
@@ -50,13 +55,13 @@ export default function Login() {
           <div className="flex justify-center items-center mt-15 mb-15">
             
             <div className="bg-white flex w-[600px] h-[320px] rounded-2xl ab">
-              <div><img src="/src/assets/Images/no.png" className="w-[500px]" alt="Images" /></div>
+              <div><img src={noImage} className="w-[500px]" alt="Images" /></div>
             </div>
             <div className="absolute">
-              <img src="/src/assets/Images/lang.png" className="w-[240px] mt-70 me-80" alt="" />
+              <img src={languageImage} className="w-[240px] mt-70 me-80" alt="" />
             </div>
             <div className="absolute">
-              <img src="/src/assets/Images/people.png" className="w-[290px] mt-70 ms-100" alt="" />
+              <img src={peopleImage} className="w-[290px] mt-70 ms-100" alt="" />
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -79,7 +84,7 @@ export default function Login() {
         </div>
         <div className="w-[675px] bg-gray-50 rounded-r-[20px] p-15 shadow-lg f">
             <div className="flex justify-center items-center mb-5 ">
-              <img src="/public/Logo_POS.png" className="object-cover w-15 h-15 border border-gray-200 shadow-lg rounded-lg" alt="" />
+              <img src="/Logo_POS.png" className="object-cover w-15 h-15 border border-gray-200 shadow-lg rounded-lg" alt="POS logo" />
             </div>
             <div className="flex justify-center items-center">
               <div>
@@ -142,7 +147,7 @@ export default function Login() {
               </div>
               <div onClick={handlegooglelogin} className="flex mb-5 justify-center items-center border border-gray-300 px-4 rounded-lg cursor-pointer">
                 <div>
-                  <img src="/src/assets/Images/google.png" className="w-15 h-11" alt="" />
+                  <img src={googleImage} className="w-15 h-11" alt="Google" />
                 </div>
                 <div >
                   <h1 className="font-medium text-black">Continue with Google</h1>

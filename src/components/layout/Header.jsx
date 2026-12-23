@@ -145,8 +145,8 @@ export default function Header() {
       <div className="flex items-center gap-2">
         <div className="flex justify-center items-center">
           <img
-              src="/public/Logo_POS.png"
-              alt="avatar"
+              src="/Logo_POS.png"
+              alt="POS logo"
               className="w-12 h-12 rounded-lg object-cover border border-gray-300 shadow-sm cursor-pointer"
             />
         </div>
