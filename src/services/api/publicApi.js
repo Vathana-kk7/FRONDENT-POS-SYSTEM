@@ -1,6 +1,9 @@
 import axios from "axios";
 
-const BASE_URL = import.meta.env.VITE_API_URL || "/api";
+const RAW_BASE_URL = (import.meta.env.VITE_API_URL || "/api").trim();
+const BASE_URL = RAW_BASE_URL === "/api"
+  ? "/api"
+  : RAW_BASE_URL.replace(/\/+$/, "");
 
 // សម្រាប់ Public Route (Login, Register, ...)
 const publicApi = axios.create({
