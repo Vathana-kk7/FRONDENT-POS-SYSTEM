@@ -1,5 +1,6 @@
 import axios from "axios";
 import { publicApi, privateApi } from "../../../services/api";
+import { clearAuthToken, setAuthToken } from "../../../services/api/authToken";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "/api").trim();
 const AUTH_BASE_URL = /^https?:\/\//i.test(API_BASE_URL)
@@ -18,8 +19,14 @@ const authApi = axios.create({
 
 const AuthService = {
     async login(data) {
-        await authApi.get("/sanctum/csrf-cookie");
-        const response = await publicApi.post("/login", data);
+        const response = await publicApi.post("/login", data, {
+            withCredentials: false,
+            withXSRFToken: false,
+        });
+        if (typeof response.data?.token !== "string" || !response.data.token) {
+            throw new Error("Login response did not include an API token.");
+        }
+        setAuthToken(response.data.token);
         return response.data;
     },
 
@@ -68,14 +75,17 @@ const AuthService = {
     },
 
     async register(data) {
-        await authApi.get("/sanctum/csrf-cookie");
         const response = await publicApi.post("/register", data);
         return response.data;
     },
 
     async logout() {
-        const response = await privateApi.post("/logout");
-        return response.data;
+        try {
+            const response = await privateApi.post("/logout");
+            return response.data;
+        } finally {
+            clearAuthToken();
+        }
     },
 };
 

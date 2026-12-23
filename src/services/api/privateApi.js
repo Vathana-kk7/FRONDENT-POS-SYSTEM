@@ -1,4 +1,5 @@
 import axios from "axios";
+import { clearAuthToken, getAuthToken } from "./authToken";
 
 const RAW_BASE_URL = (import.meta.env.VITE_API_URL || "/api").trim();
 const BASE_URL = RAW_BASE_URL === "/api"
@@ -16,5 +17,28 @@ const privateApi = axios.create({
   withCredentials: true,
   withXSRFToken: true,
 });
+
+privateApi.interceptors.request.use((config) => {
+  const token = getAuthToken();
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+    config.withCredentials = false;
+    config.withXSRFToken = false;
+  }
+
+  return config;
+});
+
+privateApi.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401) {
+      clearAuthToken();
+    }
+
+    return Promise.reject(error);
+  },
+);
 
 export default privateApi;
