@@ -7,7 +7,10 @@ import {
 } from 'lucide-react';
 
 import { useCustomer } from '../../../context/CustomerContext';
-import { getCustomerImageUrl } from '../utils/customerImage';
+import {
+  DEFAULT_CUSTOMER_IMAGE_URL,
+  getCustomerImageUrl,
+} from '../utils/customerImage';
 import { useTranslation } from '../../../utils/i18n';
 
 const DEFAULT_VISIBLE_COLUMNS = {
@@ -269,18 +272,12 @@ function CustomerTable({
 
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
-                      {customer?.image ? (
-                        <img
-                          src={getCustomerImageUrl(customer.image)}
-                          alt=""
-                          className="relative z-0 h-9 w-9 shrink-0 rounded-full border border-gray-200 object-cover transition-transform duration-200 hover:z-50 hover:scale-[2.5] hover:shadow-lg hover:cursor-zoom-in"
-                          onError={(event) => { event.currentTarget.src = '/Images/people.png'; }}
-                        />
-                      ) : (
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-semibold text-blue-800">
-                          {(customer?.name || '?').charAt(0).toUpperCase()}
-                        </div>
-                      )}
+                      <img
+                        src={getCustomerImageUrl(customer?.image_url || customer?.image)}
+                        alt=""
+                        className="relative z-0 h-9 w-9 shrink-0 rounded-full border border-gray-200 object-cover transition-transform duration-200 hover:z-50 hover:scale-[2.5] hover:shadow-lg hover:cursor-zoom-in"
+                        onError={(event) => { event.currentTarget.src = DEFAULT_CUSTOMER_IMAGE_URL; }}
+                      />
                       <div
                         className="max-w-[220px] truncate font-semibold text-gray-900"
                         title={customer?.name || ''}

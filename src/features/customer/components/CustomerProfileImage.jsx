@@ -1,6 +1,9 @@
 import { ImagePlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { getCustomerImageUrl } from "../utils/customerImage";
+import {
+  DEFAULT_CUSTOMER_IMAGE_URL,
+  getCustomerImageUrl,
+} from "../utils/customerImage";
 
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp"];
 
@@ -35,7 +38,7 @@ export default function CustomerProfileImage({
           src={preview}
           alt="Customer profile"
           className="h-16 w-16 rounded-full border border-gray-200 object-cover"
-          onError={(event) => { event.currentTarget.src = "/Images/people.png"; }}
+          onError={(event) => { event.currentTarget.src = DEFAULT_CUSTOMER_IMAGE_URL; }}
         />
       ) : (
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 text-gray-400">

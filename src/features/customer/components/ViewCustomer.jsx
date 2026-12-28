@@ -1,6 +1,9 @@
 import { X } from "lucide-react";
 import { useState } from "react";
-import { getCustomerImageUrl } from "../utils/customerImage";
+import {
+  DEFAULT_CUSTOMER_IMAGE_URL,
+  getCustomerImageUrl,
+} from "../utils/customerImage";
 import { useTranslation } from "../../../utils/i18n";
 
 function Detail({ label, value }) {
@@ -19,7 +22,7 @@ export default function ViewCustomer({ customer, onClose }) {
 
   if (!customer) return null;
 
-  const image = getCustomerImageUrl(customer.image);
+  const image = getCustomerImageUrl(customer.image_url || customer.image);
   const totalSalesAmount = customer.total_sales ?? customer.totalSales ?? 0;
   const totalSales = new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -41,26 +44,20 @@ export default function ViewCustomer({ customer, onClose }) {
       >
         <div className="flex items-start justify-between border-b border-gray-200 pb-4">
           <div className="flex items-center gap-4">
-            {image ? (
-              <button
-                type="button"
-                onClick={() => setIsImageOpen(true)}
-                aria-label="View full customer photo"
-                title="Click to view full photo"
-                className="shrink-0 cursor-zoom-in rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-              >
-                <img
-                  src={image}
-                  alt=""
-                  className="h-28 w-28 rounded-full border-4 border-blue-100 object-cover shadow-sm"
-                  onError={(event) => { event.currentTarget.src = "/Images/people.png"; }}
-                />
-              </button>
-            ) : (
-              <div className="flex h-28 w-28 items-center justify-center rounded-full border-4 border-blue-100 bg-blue-50 text-4xl font-semibold text-blue-800">
-                {(customer.name || "?").charAt(0).toUpperCase()}
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={() => setIsImageOpen(true)}
+              aria-label="View full customer photo"
+              title="Click to view full photo"
+              className="shrink-0 cursor-zoom-in rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            >
+              <img
+                src={image}
+                alt=""
+                className="h-28 w-28 rounded-full border-4 border-blue-100 object-cover shadow-sm"
+                onError={(event) => { event.currentTarget.src = DEFAULT_CUSTOMER_IMAGE_URL; }}
+              />
+            </button>
             <div>
               <h2 id="view-customer-title" className="text-xl font-semibold text-gray-900">
                 {customer.name || "Customer details"}
@@ -102,7 +99,7 @@ export default function ViewCustomer({ customer, onClose }) {
           </button>
         </div>
       </section>
-      {isImageOpen && image && (
+      {isImageOpen && (
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-6"
           role="dialog"
@@ -124,7 +121,7 @@ export default function ViewCustomer({ customer, onClose }) {
             src={image}
             alt={`${customer.name || "Customer"} full profile`}
             className="max-h-[85vh] max-w-[90vw] rounded-lg bg-white object-contain shadow-2xl"
-            onError={(event) => { event.currentTarget.src = "/Images/people.png"; }}
+            onError={(event) => { event.currentTarget.src = DEFAULT_CUSTOMER_IMAGE_URL; }}
           />
         </div>
       )}
