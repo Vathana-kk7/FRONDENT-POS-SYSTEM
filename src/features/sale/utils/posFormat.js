@@ -1,3 +1,5 @@
+export { getProductImageUrl } from "../../../utils/productImage.js";
+
 export function toCents(value) {
   const amount = String(value ?? "0").trim();
   if (!/^\d+(?:\.\d{1,2})?$/.test(amount)) return 0;
@@ -16,18 +18,6 @@ export function formatCurrency(value) {
     style: "currency",
     currency: "USD",
   }).format(cents / 100);
-}
-
-export function getProductImageUrl(image) {
-  if (!image || typeof image !== "string") return "/Images/no.png";
-  if (/^(https?:)?\/\//i.test(image) || /^(data|blob):/i.test(image)) return image;
-
-  const backendOrigin = new URL(
-    import.meta.env.VITE_API_URL || "/api",
-    window.location.origin
-  ).origin;
-  const path = image.replace(/^\/+/, "").replace(/^storage\//i, "");
-  return new URL(`/storage/${path}`, backendOrigin).toString();
 }
 
 export function createIdempotencyKey() {

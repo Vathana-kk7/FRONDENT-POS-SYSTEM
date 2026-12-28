@@ -8,6 +8,7 @@ import useGetAllCategory from "../../category/hook/useGetAllCategory";
 import useBrands from "../../brand/hooks/useBrand";
 import useDebounce from "../../brand/hooks/useDebounce";
 import { productSchema } from "../schema/productSchema";
+import { getProductImageUrl } from "../../../utils/productImage.js";
 function ModelProduct({
   onClose,
   onSubmitApi,
@@ -156,20 +157,10 @@ function ModelProduct({
     });
 
     // EXISTING IMAGE PREVIEW
-    if (selectedProduct.image) {
-      const imageUrl =
-          selectedProduct.image.startsWith("http")
-          ? selectedProduct.image
-          : `http://127.0.0.1:8000/storage/${selectedProduct.image}`;
-      console.log(
-        "EDIT PRODUCT IMAGE:",
-        selectedProduct.image   
+    if (selectedProduct.image_url || selectedProduct.image) {
+      setPreviewImage(
+        getProductImageUrl(selectedProduct.image_url || selectedProduct.image)
       );
-      console.log(
-        "EDIT IMAGE URL:",
-        imageUrl
-      );
-      setPreviewImage(imageUrl);
     } else {
       setPreviewImage(null);
     }
@@ -214,10 +205,9 @@ function ModelProduct({
       isEditing &&
       selectedProduct?.image
     ) {
-      const oldImageUrl =
-        selectedProduct.image.startsWith("http")
-          ? selectedProduct.image
-          : `http://127.0.0.1:8000/storage/${selectedProduct.image}`;
+      const oldImageUrl = getProductImageUrl(
+        selectedProduct.image_url || selectedProduct.image
+      );
       setPreviewImage(oldImageUrl);
       return;
     }

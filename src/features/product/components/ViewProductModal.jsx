@@ -8,6 +8,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import React from "react";
+import { getProductImageUrl } from "../../../utils/productImage.js";
 
 function ViewProductModal({ product, closeView }) {
   if (!product) return null;
@@ -39,9 +40,12 @@ function ViewProductModal({ product, closeView }) {
             {/* Image */}
             <div className="shrink-0">
               <div className="flex h-[240px] w-[220px] items-center justify-center overflow-hidden rounded-xl border border-gray-200 bg-white">
-                <img 
-                  src={product?.image ? `http://127.0.0.1:8000/storage/${product.image}` : '/placeholder.png'} 
-                  alt={product?.name} 
+                <img
+                  src={getProductImageUrl(product?.image_url || product?.image)}
+                  alt={product?.name}
+                  onError={(event) => {
+                    event.currentTarget.src = "/Images/no.png";
+                  }}
                 />
               </div>
             </div>

@@ -2,6 +2,7 @@
 import { Edit, Eye, Trash2 } from 'lucide-react';
 import { useProduct } from '../../../context/ProductContext';
 import { useState } from 'react';
+import { getProductImageUrl } from '../../../utils/productImage.js';
 
 function ProductTable({
   
@@ -365,9 +366,9 @@ const handleView = (product) => {
                       justify-center
                     "
                   >
-                    {product?.image ? (
+                    {product?.image_url || product?.image ? (
                       <img
-                        src={`http://127.0.0.1:8000/storage/${product.image}`}
+                        src={getProductImageUrl(product?.image_url || product?.image)}
                         alt={product?.name || 'Product'}
                         className="
                           w-full
