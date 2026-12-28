@@ -9,6 +9,7 @@ import { showToast } from "../../utils/toast";
 import { useGeneralSettings } from "../../context/GeneralSettingsContext";
 import { useTranslation } from "../../utils/i18n";
 import { NOTIFICATIONS_UPDATED_EVENT } from "../../utils/notificationEvents";
+import { getAvatarUrl } from "../../utils/avatarUrl.js";
 
 export default function Header() {
   const { user, logout } = useAuth();
@@ -22,10 +23,12 @@ export default function Header() {
   const [notificationUnread, setNotificationUnread] = useState(0);
   const [messageUnread, setMessageUnread] = useState(0);
   const [notificationError, setNotificationError] = useState("");
+  const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
   const notificationsRef = useRef(null);
   const profileMenuRef = useRef(null);
   const roleLabel = typeof user?.role === "string" ? user.role : user?.role?.name;
   const canOpenSettings = hasPermission(user, "settings.view");
+  const avatarUrl = getAvatarUrl(user?.avatar_url || user?.avatar) || "/Images/vathana.jpg";
 
   const refreshHeaderData = useCallback(async () => {
     try {
@@ -55,6 +58,8 @@ export default function Header() {
       window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, refreshHeaderData);
     };
   }, [user, refreshHeaderData]);
+
+  useEffect(() => setAvatarLoadFailed(false), [avatarUrl]);
 
   useEffect(() => {
     if (!showNotifications) return undefined;
@@ -269,11 +274,18 @@ export default function Header() {
             onClick={() => setShowProfileMenu(!showProfileMenu)}
             className="flex items-center gap-2"
           >
-            <img
-              src={user?.avatar_url || user?.avatar || "/Images/vathana.jpg"}
-              alt="avatar"
-              className="w-9 h-9 rounded-full object-cover"
-            />
+            {avatarLoadFailed ? (
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-800">
+                {(user?.name || "?").slice(0, 1).toUpperCase()}
+              </span>
+            ) : (
+              <img
+                src={avatarUrl}
+                alt="avatar"
+                className="w-9 h-9 rounded-full object-cover"
+                onError={() => setAvatarLoadFailed(true)}
+              />
+            )}
             <div className="text-left hidden md:block">
               <p className="text-sm font-medium text-gray-800">
                 {user?.name || "Segun Oloto"}

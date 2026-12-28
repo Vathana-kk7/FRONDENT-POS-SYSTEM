@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, KeyRound, Mail, Save } from "lucide-react";
 import { useAuthContext } from "../../../context/AuthContext";
 import AuthService from "../services/auth.service";
+import { getAvatarUrl } from "../../../utils/avatarUrl.js";
 
 const inputClass = "mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
 
@@ -37,11 +38,14 @@ export default function Profile() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState("");
+  const [avatarLoadFailed, setAvatarLoadFailed] = useState(false);
   const [pending, setPending] = useState("");
   const [feedback, setFeedback] = useState({});
   const avatarInput = useRef(null);
 
   useEffect(() => setEmail(user?.email ?? ""), [user?.email]);
+
+  const avatarUrl = getAvatarUrl(user?.avatar_url || user?.avatar);
 
   useEffect(() => {
     if (!avatarFile) {
@@ -53,6 +57,8 @@ export default function Profile() {
     setAvatarPreview(previewUrl);
     return () => URL.revokeObjectURL(previewUrl);
   }, [avatarFile]);
+
+  useEffect(() => setAvatarLoadFailed(false), [avatarPreview, avatarUrl]);
 
   async function saveSection(section, payload, onSuccess) {
     setPending(section);
@@ -105,11 +111,12 @@ export default function Profile() {
 
       <section className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-center gap-5">
-          {avatarPreview || user?.avatar_url || user?.avatar ? (
+          {(avatarPreview || avatarUrl) && !avatarLoadFailed ? (
             <img
-              src={avatarPreview || user?.avatar_url || user?.avatar}
+              src={avatarPreview || avatarUrl}
               alt={`${user?.name || "User"} profile`}
               className="h-20 w-20 rounded-full border border-gray-200 object-cover"
+              onError={() => setAvatarLoadFailed(true)}
             />
           ) : (
             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-indigo-100 text-2xl font-semibold text-indigo-800">
