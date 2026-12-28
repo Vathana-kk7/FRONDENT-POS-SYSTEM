@@ -33,7 +33,7 @@ export default function Login() {
   };
 
   return (
-    <main className="min-h-[100svh] w-full bg-slate-950 p-0 md:flex md:items-center md:justify-center md:p-4">
+    <main className="min-h-[100svh] w-full bg-white p-0 md:flex md:items-center md:justify-center md:p-4">
       <div className="mx-auto grid min-h-[100svh] w-full max-w-[1440px] grid-cols-1 overflow-hidden bg-white shadow-2xl md:h-[calc(100svh-2rem)] md:min-h-[650px] md:max-h-[960px] md:grid-cols-[1.2fr_0.88fr] md:rounded-[24px]">
         <section className="relative flex h-[46svh] min-h-[350px] max-h-[470px] flex-col overflow-hidden bg-gradient-to-br from-fuchsia-600 via-violet-700 to-indigo-800 px-6 pb-5 pt-7 text-white sm:px-9 md:h-auto md:max-h-none md:min-h-0 md:px-10 md:pb-8 md:pt-9 lg:px-14 lg:pb-10 lg:pt-10">
           <img
