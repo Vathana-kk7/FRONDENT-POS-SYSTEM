@@ -9,6 +9,7 @@ const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif
 
 export default function CustomerProfileImage({
   image,
+  imageVersion,
   file,
   onChange,
   disabled = false,
@@ -29,7 +30,7 @@ export default function CustomerProfileImage({
     setFilePreview(previewUrl);
     return () => URL.revokeObjectURL(previewUrl);
   }, [file]);
-  const preview = filePreview || getCustomerImageUrl(image);
+  const preview = filePreview || getCustomerImageUrl(image, imageVersion);
 
   return (
     <div className="flex items-center gap-4">

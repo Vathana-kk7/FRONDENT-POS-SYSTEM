@@ -22,7 +22,10 @@ export default function ViewCustomer({ customer, onClose }) {
 
   if (!customer) return null;
 
-  const image = getCustomerImageUrl(customer.image_url || customer.image);
+  const image = getCustomerImageUrl(
+    customer.image_url || customer.image,
+    customer.image_updated_at || customer.updated_at
+  );
   const totalSalesAmount = customer.total_sales ?? customer.totalSales ?? 0;
   const totalSales = new Intl.NumberFormat("en-US", {
     style: "currency",

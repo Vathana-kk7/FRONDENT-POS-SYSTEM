@@ -97,7 +97,10 @@ function EditeCustomer({
 
           <div className="space-y-4 py-5">
             <CustomerProfileImage
-              image={selectedCustomer?.image}
+              image={selectedCustomer?.image_url || selectedCustomer?.image}
+              imageVersion={
+                selectedCustomer?.image_updated_at || selectedCustomer?.updated_at
+              }
               file={profileImage}
               onChange={setProfileImage}
               disabled={isPending}

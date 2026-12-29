@@ -273,7 +273,10 @@ function CustomerTable({
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
                       <img
-                        src={getCustomerImageUrl(customer?.image_url || customer?.image)}
+                        src={getCustomerImageUrl(
+                          customer?.image_url || customer?.image,
+                          customer?.image_updated_at || customer?.updated_at
+                        )}
                         alt=""
                         className="relative z-0 h-9 w-9 shrink-0 rounded-full border border-gray-200 object-cover transition-transform duration-200 hover:z-50 hover:scale-[2.5] hover:shadow-lg hover:cursor-zoom-in"
                         onError={(event) => { event.currentTarget.src = DEFAULT_CUSTOMER_IMAGE_URL; }}

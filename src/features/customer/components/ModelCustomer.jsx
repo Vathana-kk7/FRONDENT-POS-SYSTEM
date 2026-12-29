@@ -95,7 +95,10 @@ function ModelCustomer({
           {/* Body Form */}
           <div className="space-y-4 py-5">
             <CustomerProfileImage
-              image={selectedCategory?.image}
+              image={selectedCategory?.image_url || selectedCategory?.image}
+              imageVersion={
+                selectedCategory?.image_updated_at || selectedCategory?.updated_at
+              }
               file={profileImage}
               onChange={setProfileImage}
               disabled={isPending}
